@@ -233,11 +233,24 @@ body.focus #mini,body.focus #bmLink,body.showcase #mini,body.showcase #bmLink{vi
 #key.fly p,#key.fly .kbtns{opacity:0}
 @media (prefers-reduced-motion:reduce){.sheet,.sheet .card{transition:none}}
 </style>
+
+<style>
+/* libro del mese finito: timbro «completato» sulla copertina */
+.cv .done{position:absolute;left:50%;top:47%;z-index:2;text-decoration:none;transform:translate(-50%,-50%) rotate(-11deg);padding:.35em .6em .3em;border:.13em solid currentColor;border-radius:.3em;
+  box-shadow:inset 0 0 0 .1em transparent,inset 0 0 0 .17em currentColor;color:var(--fg);background:color-mix(in srgb,var(--c1) 55%,transparent);
+  font:700 calc(var(--w)*.085)/1 "Space Grotesk",sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:center;white-space:nowrap;opacity:.9;
+  -webkit-mask-image:var(--inkmask);mask-image:var(--inkmask);-webkit-mask-size:90px;mask-size:90px}
+.cv .done:empty{display:none}
+.cv .done span{display:block;font-size:.5em;letter-spacing:.04em;margin-top:.35em;font-weight:600}
+/* animazioni speciali di certi giorni */
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:78;pointer-events:none}
+</style>
 <button id="close" aria-label="Chiudi"><svg viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.8"><path d="M2 2l10 10M12 2 2 12"/></svg></button>
 <div id="nav"><button id="prev"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 7H2m4-4L2 7l4 4"/></svg></button><button id="todayBtn"></button><button id="next"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 7h10M8 3l4 4-4 4"/></svg></button><button id="bm" aria-pressed="false"><svg viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 1.5h8v13l-4-3.2-4 3.2z"/></svg></button><button id="copy" class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span></span></button><button id="share" class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V2M5 4.8 8 2l3 2.8M3.5 8v5.5h9V8"/></svg><span></span></button></div>
 <div id="bmSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="bmTitle"><div class="card"><h2 id="bmTitle"></h2><button class="x" data-close></button><ul id="bmList"></ul><p id="bmEmpty" hidden></p></div></div>
 <div id="key" hidden role="dialog" aria-modal="true" aria-labelledby="keyHint"><div class="kc"><div class="kf"></div><div class="kb"></div></div>
   <p id="keyHint"></p><div class="kbtns"><button id="keyShare"></button><button id="keyClose"></button></div></div>
+<canvas id="fx" aria-hidden="true"></canvas>
 <div id="tip"></div>
 <div id="toast" role="status"></div>
 <div id="sr" aria-live="polite"></div>
@@ -252,14 +265,14 @@ const T={
  it:{logo:'Una al<br>giorno',h1a:'Una frase',h1b:'al giorno',sub:'Oggi è',
   open:'Apri la frase di oggi',soon:'La prima frase arriva il 13 dicembre',end:'Rileggi l’ultima frase',
   note:'Ogni mese è un libro. Domani c’è una frase nuova.',noteSoon:'Si comincia domenica 13 dicembre 2026.',noteEnd:'Le 384 frasi sono finite il 31 dicembre 2027.',
-  copy:'Copia',copied:'Frase copiata',share:'Condividi',shared:'Frase e link copiati',shareFail:'Non sono riuscito a copiare',bmAdd:'Salva nei segnalibri',bmDel:'Togli dai segnalibri',bmSaved:'Salvata nei segnalibri',bmRemoved:'Tolta dai segnalibri',bmTitle:'I miei segnalibri',bmLink:n=>`I miei segnalibri (${n})`,bmEmpty:'Nessun segnalibro, per ora. Apri una frase e tocca il nastro per salvarla.',coloEd:'Colophon',coloLine:'Edizione fronte-retro. Stampato dopo aver disinceppato la fotocopiatrice.',coloOpen:'Guarda il portachiavi',keyHint:'Scorri a destra o a sinistra per girarlo',keyShare:'Condividi il sito',siteCopied:'Link del sito copiato',today:'Oggi',prev:'Giorno prima',next:'Giorno dopo',close:'Chiudi',langLbl:'Lingua',
+  copy:'Copia',copied:'Frase copiata',share:'Condividi',shared:'Frase e link copiati',shareFail:'Non sono riuscito a copiare',bmAdd:'Salva nei segnalibri',bmDel:'Togli dai segnalibri',bmSaved:'Salvata nei segnalibri',bmRemoved:'Tolta dai segnalibri',bmTitle:'I miei segnalibri',bmLink:n=>`I miei segnalibri (${n})`,bmEmpty:'Nessun segnalibro, per ora. Apri una frase e tocca il nastro per salvarla.',coloEd:'Colophon',coloLine:'Edizione fronte-retro. Stampato dopo aver disinceppato la fotocopiatrice.',coloOpen:'Guarda il portachiavi',keyHint:'Scorri a destra o a sinistra per girarlo',done:'Completato',readOf:(r,n)=>`lette ${r} su ${n}`,tipRead:(r,n)=>`${n} frasi · lette ${r}`,jam:'Inceppata! Frase a sorpresa',jamClose:'Tocca il foglio per toglierlo',keyShare:'Condividi il sito',siteCopied:'Link del sito copiato',today:'Oggi',prev:'Giorno prima',next:'Giorno dopo',close:'Chiudi',langLbl:'Lingua',
   locked:m=>`Questo libro si apre il 1° ${m}`,from:d=>`si apre il ${d.replace(/^1 /,'1° ')}`,tipN:n=>`${n} frasi`,count:n=>`${n} frasi`,
   wait:'Ancora un giorno di pazienza: il calendario è pronto, manca solo la data.',sign:'Una al giorno',
   loadErr:'Non riesco a caricare le frasi. Riprova tra poco.'},
  en:{logo:'One a<br>day',h1a:'One sentence',h1b:'a day',sub:'Today is',
   open:'Open today’s sentence',soon:'The first sentence arrives on 13 December',end:'Read the last sentence again',
   note:'Every month is a book. Tomorrow brings a new sentence.',noteSoon:'It all starts on Sunday 13 December 2026.',noteEnd:'All 384 sentences ended on 31 December 2027.',
-  copy:'Copy',copied:'Sentence copied',share:'Share',shared:'Sentence and link copied',shareFail:'Could not copy',bmAdd:'Add to bookmarks',bmDel:'Remove from bookmarks',bmSaved:'Added to bookmarks',bmRemoved:'Removed from bookmarks',bmTitle:'My bookmarks',bmLink:n=>`My bookmarks (${n})`,bmEmpty:'No bookmarks yet. Open a sentence and tap the ribbon to save it.',coloEd:'Colophon',coloLine:'Double-sided edition. Printed after clearing the paper jam.',coloOpen:'Look at the keychain',keyHint:'Swipe left or right to turn it over',keyShare:'Share the site',siteCopied:'Site link copied',today:'Today',prev:'Previous day',next:'Next day',close:'Close',langLbl:'Language',
+  copy:'Copy',copied:'Sentence copied',share:'Share',shared:'Sentence and link copied',shareFail:'Could not copy',bmAdd:'Add to bookmarks',bmDel:'Remove from bookmarks',bmSaved:'Added to bookmarks',bmRemoved:'Removed from bookmarks',bmTitle:'My bookmarks',bmLink:n=>`My bookmarks (${n})`,bmEmpty:'No bookmarks yet. Open a sentence and tap the ribbon to save it.',coloEd:'Colophon',coloLine:'Double-sided edition. Printed after clearing the paper jam.',coloOpen:'Look at the keychain',keyHint:'Swipe left or right to turn it over',done:'Completed',readOf:(r,n)=>`read ${r} of ${n}`,tipRead:(r,n)=>`${n} sentences · read ${r}`,jam:'Paper jam! Surprise sentence',jamClose:'Tap the sheet to remove it',keyShare:'Share the site',siteCopied:'Site link copied',today:'Today',prev:'Previous day',next:'Next day',close:'Close',langLbl:'Language',
   locked:m=>`This book opens on 1 ${m}`,from:d=>`opens on ${d}`,tipN:n=>`${n} sentences`,count:n=>`${n} sentences`,
   wait:'One more day to wait: the calendar is ready, only the date is missing.',sign:'One a day',
   loadErr:'The sentences could not be loaded. Please try again shortly.'}};
@@ -337,7 +350,7 @@ async function unwrapMonth(){
   /* la carta del pacchetto, disegnata una volta su canvas (righe, grana, scritte) */
   const nf=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
   await nf();
-  const cov=raster(cv,{skip:'i',base:(g,w,h,cs)=>{
+  const cov=raster(cv,{skip:'i,.done',base:(g,w,h,cs)=>{
       const em=parseFloat(cs.fontSize)||16,P=1.4*em;g.save();g.fillStyle='rgba(255,255,255,.07)';g.translate(w/2,h/2);g.rotate(Math.PI/4);
       const D=Math.hypot(w,h);for(let x=-D;x<D;x+=P)g.fillRect(x,-D,.6*em,2*D);g.restore();
       if(GRAIN.complete&&GRAIN.naturalWidth){g.fillStyle=g.createPattern(GRAIN,'repeat');g.fillRect(0,0,w,h)}
@@ -548,7 +561,7 @@ function build(){
     el.innerHTML=`<div class="b3d" style="--c1:${c1};--c2:${c2};--fg:${fg};--fg2:${fg2};--sp:${sp}">
       <div class="face back"></div><div class="face spine"></div><div class="face edge"></div><div class="face top"></div><div class="face bot"></div>
       <div class="face page1"><div class="txt"><p></p></div><span></span></div>
-      <div class="face front"><div class="cv ${b.img?'img':'v'+b.v}"${b.img?` style="background-image:url(copertine/${b.m}.webp)"`:''}><i></i><small></small><b></b><em></em></div>
+      <div class="face front"><div class="cv ${b.img?'img':'v'+b.v}"${b.img?` style="background-image:url(copertine/${b.m}.webp)"`:''}><i></i><small></small><b></b><em></em><s class="done"></s></div>
         <div class="inside"><span class="wd"></span><b class="dn"></b><span class="mo"></span><span class="rc"></span><div class="occ" aria-hidden="true"><span class="stamp"></span><span class="sec"></span></div></div></div></div>`;
     stage.appendChild(el);
     Object.assign(b,{el,sh,b3d:el.firstElementChild,front:el.querySelector('.front'),pg:el.querySelector('.page1 p'),pgWrap:el.querySelector('.page1 .txt'),sign:el.querySelector('.page1 span'),ins:el.querySelector('.inside')});
@@ -580,6 +593,8 @@ function paint(){
     cv.querySelector('b').textContent=fmt(b.first,{month:'long'});
     cv.querySelector('em').textContent=b.first>today?t.from(fmt(b.first,{day:'numeric',month:'long'})):t.count(b.days.length);
     b.sign.textContent=t.sign;
+    const done=cv.querySelector('.done'),fin=today>b.last;
+    if(fin){const r=b.days.filter(k=>READ.has(k)).length;done.innerHTML='';done.append(t.done);const s=document.createElement('span');s.textContent=t.readOf(r,b.days.length);done.append(s)}else done.textContent='';
     b.el.classList.toggle('later',b.first>today);
     b.el.setAttribute('aria-label',fmt(b.first,{month:'long',year:'numeric'}))});
 }
@@ -631,12 +646,40 @@ function show(k,dir){
   const turn=dir&&!reduce&&focusB===b&&b.openT===1&&b.p.open>.97&&cur&&cur!==k;
   const old=turn?snapPages(b):null;
   cur=k;
-  fill(b,k,lang==='en'?(r.frase_en||r.frase):r.frase,occFor(k));
+  fill(b,k,lang==='en'?(r.frase_en||r.frase):r.frase,occFor(k));markRead(k);
   if(turn)turnPage(b,old,dir);
+  dayFx(k);
   if(focusB!==b)openBook(b);
   const a=avail();$('#prev').disabled=k<=FIRST;$('#next').disabled=!a||k>=a;$('#todayBtn').disabled=k===a;$('#copy').hidden=$('#share').hidden=$('#bm').hidden=false;updBm();
 }
 
+
+/* ---------- animazioni speciali: neve, coriandoli, fogli che volano, stelle cadenti ---------- */
+const FX={'12-24':'snow','12-25':'snow','12-31':'confetti','01-01':'confetti','02-09':'confetti','06-08':'sheets','08-10':'stars'};
+const fxDone=new Set();let fxRun=null;
+function dayFx(k){const kind=FX[k.slice(5)];if(!kind||reduce||fxDone.has(k))return;fxDone.add(k);setTimeout(()=>{if(cur===k)runFx(kind)},900)}
+function runFx(kind){
+  const c=$('#fx'),g=c.getContext('2d'),d=Math.min(2,devicePixelRatio||1);c.width=innerWidth*d;c.height=innerHeight*d;g.setTransform(d,0,0,d,0,0);
+  const Wd=innerWidth,Hd=innerHeight,R=(a,b)=>a+Math.random()*(b-a),T=kind==='stars'?6500:5600,t0=performance.now(),P=[];
+  const COL=['#e6463a','#f2b705','#2f9e6b','#2b6cd6','#c85ad8','#ff8a3d','#ffffff'];
+  if(kind==='snow')for(let i=0;i<150;i++)P.push({x:R(0,Wd),y:R(-Hd,0),r:R(2,5),v:R(30,80),w:R(.4,1.4),p:R(0,6)});
+  if(kind==='confetti')for(let i=0;i<180;i++)P.push({x:R(0,Wd),y:R(-Hd*.6,-10),w:R(5,9),h:R(8,14),v:R(70,150),s:R(-60,60),a:R(0,6),va:R(-4,4),f:R(3,7),c:COL[i%COL.length]});
+  if(kind==='sheets')for(let i=0;i<22;i++)P.push({x:R(-Wd*.3,Wd*.4),y:R(Hd*.7,Hd*1.25),vx:R(90,220),vy:R(-260,-120),a:R(-.6,.6),va:R(-1.6,1.6),f:R(2,4),w:R(34,52),d:R(0,900)});
+  if(kind==='stars')for(let i=0;i<14;i++)P.push({d:R(0,T-1800),x:R(Wd*.1,Wd*1.1),y:R(-20,Hd*.35),l:R(90,180),v:R(500,800)});
+  cancelAnimationFrame(fxRun);
+  const draw=now=>{const t=now-t0,s=t/1000,fade=Math.min(1,t/400,(T-t)/900);g.clearRect(0,0,Wd,Hd);if(t>T){g.clearRect(0,0,Wd,Hd);return}
+    g.globalAlpha=Math.max(0,fade);
+    if(kind==='snow')for(const p of P){const y=(p.y+p.v*s)%(Hd+20),x=p.x+Math.sin(s*p.w+p.p)*18;g.fillStyle='#fff';g.shadowColor='rgba(70,95,140,.55)';g.shadowBlur=5;g.beginPath();g.arc(x,y,p.r,0,7);g.fill()}
+    if(kind==='confetti'){g.shadowBlur=0;for(const p of P){const y=p.y+p.v*s,x=p.x+Math.sin(s*1.4+p.a)*p.s*.5;g.save();g.translate(x,y);g.rotate(p.a+p.va*s);g.scale(Math.cos(s*p.f),1);g.fillStyle=p.c;g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore()}}
+    if(kind==='sheets'){for(const p of P){const u=Math.max(0,s-p.d/1000);if(!u)continue;const x=p.x+p.vx*u,y=p.y+p.vy*u+28*u*u;g.save();g.translate(x,y);g.rotate(p.a+p.va*u);g.scale(Math.cos(u*p.f)*.9+.1,1);
+      g.shadowColor='rgba(40,30,15,.25)';g.shadowBlur=6;g.fillStyle='#fffdf8';g.fillRect(-p.w/2,-p.w*.7,p.w,p.w*1.4);g.shadowBlur=0;g.fillStyle='rgba(60,80,140,.35)';
+      for(let j=0;j<5;j++)g.fillRect(-p.w*.36,-p.w*.45+j*p.w*.2,p.w*(j%2?.55:.72),1.2);g.restore()}}
+    if(kind==='stars'){g.shadowBlur=0;g.fillStyle=`rgba(18,20,48,${.38*Math.max(0,fade)})`;g.globalAlpha=1;g.fillRect(0,0,Wd,Hd);
+      for(const p of P){const u=(t-p.d)/1000;if(u<0||u>1.1)continue;const x=p.x-p.v*u,y=p.y+p.v*.55*u,a=Math.sin(Math.PI*Math.min(1,u/1.1));
+        const gr=g.createLinearGradient(x,y,x+p.l,y-p.l*.55);gr.addColorStop(0,`rgba(255,248,220,${a})`);gr.addColorStop(1,'rgba(255,248,220,0)');
+        g.strokeStyle=gr;g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+p.l,y-p.l*.55);g.stroke();g.fillStyle=`rgba(255,250,230,${a})`;g.beginPath();g.arc(x,y,2.2,0,7);g.fill()}}
+    fxRun=requestAnimationFrame(draw)};
+  fxRun=requestAnimationFrame(draw)}
 /* ---------- disegno di un elemento su canvas: le animazioni muovono immagini, non testo vivo ---------- */
 const DPR=()=>Math.min(2,devicePixelRatio||1);
 const GRAIN=new Image();GRAIN.src=getComputedStyle(document.documentElement).getPropertyValue('--grain').trim().replace(/^url\("?|"?\)$/g,'');
@@ -747,9 +790,12 @@ function clickBook(b){
   if(b.first>a){toast(tx().locked(m));return}
   show(b.last<a?b.last:a)}
 
+/* frasi lette: solo in questo browser */
+let READ=new Set();try{READ=new Set(JSON.parse(localStorage.getItem('ualg-read')||'[]'))}catch(e){}
+function markRead(k){if(READ.has(k))return;READ.add(k);try{localStorage.setItem('ualg-read',JSON.stringify([...READ]))}catch(e){}}
 const tip=$('#tip');
 function setTip(b){if(!b){tip.classList.remove('on');return}
-  tip.textContent=cap(fmt(b.first,{month:'long',year:'numeric'}));const s=document.createElement('span');s.textContent=tx().tipN(b.days.length);tip.appendChild(s);tip.classList.add('on')}
+  tip.textContent=cap(fmt(b.first,{month:'long',year:'numeric'}));const s=document.createElement('span');s.textContent=today>b.last?tx().tipRead(b.days.filter(k=>READ.has(k)).length,b.days.length):tx().tipN(b.days.length);tip.appendChild(s);tip.classList.add('on')}
 /* trascinare (mouse o dito) fa girare i libri; un tocco breve resta un clic */
 let dragged=false;
 function dragStart(x,y,target){if(focusB||kv||target.closest('button,#lang,#key'))return false;dragged=false;drag={x,y,tot:0};return true}
