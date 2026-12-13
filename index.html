@@ -64,7 +64,18 @@ button:focus-visible,.book:focus-visible{outline:2px solid var(--ink);outline-of
 .edge{width:var(--d);height:calc(var(--h) - 6px);margin:calc(var(--h)/-2 + 3px) 0 0 calc(var(--d)/-2);transform:rotateY(90deg) translateZ(calc(var(--w)/2 - 3px));background:repeating-linear-gradient(90deg,#f6f1e4 0 1px,#e2dbca 1px 2px)}
 .top,.bot{width:calc(var(--w) - 5px);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--w)/-2 + 1px);background:repeating-linear-gradient(0deg,#f6f1e4 0 1px,#e2dbca 1px 2px)}
 .top{transform:rotateX(90deg) translateZ(calc(var(--h)/2 - 3px))}.bot{transform:rotateX(-90deg) translateZ(calc(var(--h)/2 - 3px))}
-.book.later .cv{filter:saturate(.6)}
+.book.later .cv.img,.book.wrapped .cv.img,#unwrap .cv{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 .6em,transparent .6em 1.4em)!important}
+.book.later .cv.img i,.book.wrapped .cv.img i,#unwrap .cv i{display:block;left:0;right:0;top:36%;height:11%;background:rgba(255,255,255,.88);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.book.later .cv.img i::after,.book.wrapped .cv.img i::after{content:"";position:absolute;left:50%;top:50%;width:62%;aspect-ratio:520/274;transform:translate(-50%,-50%) rotate(-4deg);background:url(fiocco.webp) center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.cv.img{background-size:cover;background-position:center}
+.cv.img i{display:none}
+#unwrap{position:fixed;z-index:120;pointer-events:none}
+#unwrap .pc{position:absolute;inset:0;will-change:transform}
+#unwrap .pc.go{filter:drop-shadow(0 0 .7px #fff) drop-shadow(0 0 .9px rgba(255,255,255,.95)) drop-shadow(0 3px 5px rgba(0,0,0,.25))}
+#unwrap .pc .cv{position:absolute;inset:0;width:var(--w);padding:calc(var(--w)*.1) calc(var(--w)*.11)}
+#unwrap .band{position:absolute;left:-1%;right:-1%;top:36%;height:11%;background:rgba(255,255,255,.93);box-shadow:0 2px 4px rgba(0,0,0,.2)}
+#unwrap .bow{position:absolute;left:50%;top:41.5%;width:74%;aspect-ratio:520/274;transform:translate(-50%,-50%) rotate(-4deg);background:url(fiocco.webp) center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+.cv.img b{text-shadow:0 .02em .12em rgba(0,0,0,.18)}
 </style>
 <style>
 #intro{position:fixed;inset:0;z-index:150;display:grid;place-items:center;background:var(--bg);transition:background-color 1.4s cubic-bezier(.45,.05,.2,1);cursor:pointer}
@@ -89,7 +100,7 @@ body.intro #mini{visibility:hidden}
 #hero{position:fixed;left:50%;top:50.5%;z-index:30;transform:translate(-50%,-50%);text-align:center;width:min(92vw,880px);pointer-events:none;transition:opacity .6s}
 #hero>*{pointer-events:none}#hero #cta{pointer-events:auto}
 #stage,#hero{touch-action:none}
-body.focus #hero{opacity:0}body.focus #hero>*{pointer-events:none}
+body.focus #hero,body.showcase #hero{opacity:0}body.focus #hero>*{pointer-events:none}
 h1{font:600 clamp(40px,5.6vw,92px)/1.02 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;letter-spacing:-.03em}
 h1 .ln{display:block;overflow:hidden;padding-bottom:.06em}
 h1 .ln:last-child{padding:.1em .3em .22em;margin:-.1em -.3em -.16em}
@@ -157,20 +168,21 @@ const T={
   open:'Apri la frase di oggi',soon:'La prima frase arriva il 13 dicembre',end:'Rileggi l’ultima frase',
   note:'Ogni mese è un libro. Domani c’è una frase nuova.',noteSoon:'Si comincia domenica 13 dicembre 2026.',noteEnd:'Le 384 frasi sono finite il 31 dicembre 2027.',
   copy:'Copia',copied:'Frase copiata',today:'Oggi',prev:'Giorno prima',next:'Giorno dopo',close:'Chiudi',langLbl:'Lingua',
-  locked:m=>`Questo libro si apre il 1° ${m}`,tipN:n=>`${n} frasi`,count:n=>`${n} frasi`,
+  locked:m=>`Questo libro si apre il 1° ${m}`,from:d=>`si apre il ${d.replace(/^1 /,'1° ')}`,tipN:n=>`${n} frasi`,count:n=>`${n} frasi`,
   wait:'Ancora un giorno di pazienza: il calendario è pronto, manca solo la data.',sign:'Una al giorno',
   loadErr:'Non riesco a caricare le frasi. Riprova tra poco.'},
  en:{logo:'One a<br>day',h1a:'One sentence',h1b:'a day',sub:'Today is',
   open:'Open today’s sentence',soon:'The first sentence arrives on 13 December',end:'Read the last sentence again',
   note:'Every month is a book. Tomorrow brings a new sentence.',noteSoon:'It all starts on Sunday 13 December 2026.',noteEnd:'All 384 sentences ended on 31 December 2027.',
   copy:'Copy',copied:'Sentence copied',today:'Today',prev:'Previous day',next:'Next day',close:'Close',langLbl:'Language',
-  locked:m=>`This book opens on 1 ${m}`,tipN:n=>`${n} sentences`,count:n=>`${n} sentences`,
+  locked:m=>`This book opens on 1 ${m}`,from:d=>`opens on ${d}`,tipN:n=>`${n} sentences`,count:n=>`${n} sentences`,
   wait:'One more day to wait: the calendar is ready, only the date is missing.',sign:'One a day',
   loadErr:'The sentences could not be loaded. Please try again shortly.'}};
 
 /* ---------- date: sempre il giorno di oggi in Italia ---------- */
 const romeDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-const PREVIEW=(location.hash.match(/^#prova-(\d{4}-\d{2}-\d{2})$/)||[])[1];
+const PREVIEW=(location.hash.match(/^#prova-(\d{4}-\d{2}-\d{2})(-scarta)?$/)||[])[1];
+const FORCE_UNWRAP=/-scarta$/.test(location.hash);
 const todayKey=()=>PREVIEW||romeDay();
 const D=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(Date.UTC(y,m-1,d,12))};
 const addDays=(k,n)=>{const d=D(k);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
@@ -206,6 +218,69 @@ const introP=new Promise(res=>{
   Promise.race([Promise.all([img.decode().catch(()=>{}),document.fonts.ready]),new Promise(r=>setTimeout(r,3000))]).then(show);
 });
 
+/* ---------- scartamento: alla prima apertura di un mese nuovo il suo libro viene scartato ---------- */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function unwrapTarget(){
+  const b=BOOKS.find(b=>today>=b.first&&today<=b.last);if(!b)return null;
+  let seen=false;try{seen=localStorage.getItem('ualg-unwrap')===b.m}catch(e){}
+  return (FORCE_UNWRAP||!seen)?b:null}
+let pending=null,pendingCount='';
+function prepareUnwrap(){                       /* incarta subito il libro del mese, prima che si veda */
+  const b=unwrapTarget();if(!b||!b.img)return;
+  try{localStorage.setItem('ualg-unwrap',b.m)}catch(e){}
+  if(reduce)return;
+  pending=b;b.el.classList.add('wrapped');
+  const em=b.el.querySelector('.cv em');pendingCount=em.textContent;
+  em.textContent=tx().from(fmt(b.first,{day:'numeric',month:'long'}))}
+async function unwrapMonth(){
+  const b=pending;if(!b)return;pending=null;
+  const em=b.el.querySelector('.cv em'),count=pendingCount;
+  if(focusB){abort();return}
+  b.hov=0;
+  showB=b;document.body.classList.add('showcase');await wait(1000);if(focusB){abort();return}
+  /* incarto: il fiocco salta via, il nastro si sfila, poi la carta si strappa a pezzi casuali */
+  const r=b.front.getBoundingClientRect(),ov=document.createElement('div');ov.id='unwrap';
+  Object.assign(ov.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+  const st=b.b3d.getAttribute('style')+`;--w:${r.width}px;--h:${r.height}px`,cv=b.el.querySelector('.cv');
+  const txt=[...cv.children].filter(e=>e.tagName!=='I').map(e=>e.outerHTML).join('');
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  /* linea di strappo verticale e frastagliata, da cima a fondo */
+  const V=[];{let x=rnd(38,62);for(let k=0;k<=14;k++){const y=k/14*100;x+=rnd(-4.5,4.5);x=Math.max(22,Math.min(78,x));V.push([x,y])}V[0][1]=-2;V[14][1]=102}
+  /* seconda linea, quasi orizzontale, che parte dal bordo e incontra la prima */
+  const m=Math.round(rnd(5,9)),side=Math.random()<.5?-1:1,H=[];
+  {const [ex,ey]=V[m],x0=side<0?-2:102;for(let k=0;k<=8;k++){const f=k/8,x=x0+(ex-x0)*f,y=ey+rnd(-5,5)*(k&&k<8?1:0)+(1-f)*rnd(-8,8);H.push([x,k===8?ey:y])}}
+  const P=pts=>`polygon(${pts.map(([x,y])=>`${x.toFixed(2)}% ${y.toFixed(2)}%`).join(',')})`;
+  const Vt=V.slice(0,m+1),Vb=V.slice(m),Hr=[...H].reverse();
+  const big=side<0?[...V,[102,102],[102,-2]]:[...V,[-2,102],[-2,-2]];
+  const pieces=[P(big),
+    side<0?P([[-2,-2],...Vt,...Hr]):P([[102,-2],...Vt,...Hr]),
+    side<0?P([...H,...Vb,[-2,102]]):P([...H,...Vb,[102,102]])];
+  /* un poligono per pezzo, tutti con la stessa carta sotto: combaciano lungo gli strappi */
+  ov.innerHTML=pieces.map(c=>`<div class="pc"><div class="cv img" style="${st};clip-path:${c}">${txt}</div></div>`).join('')+'<div class="band"></div><div class="bow"></div>';
+  document.body.appendChild(ov);
+  b.el.classList.remove('wrapped');em.textContent=count;
+  const pcs=[...ov.querySelectorAll('.pc')],band=ov.querySelector('.band'),bow=ov.querySelector('.bow');
+  await ov.animate([{transform:'none'},{transform:'scale(1.025) rotate(-.6deg)'},{transform:'none'}],{duration:320,easing:'ease-in-out'}).finished;
+  /* 1. il fiocco salta via */
+  bow.animate([{transform:'translate(-50%,-50%) rotate(-4deg)'},{transform:'translate(-35%,-95%) rotate(-14deg) scale(1.08)',offset:.3},
+    {transform:`translate(${W*.6}px,${H*.6}px) rotate(70deg) scale(.9)`,opacity:0}],{duration:900,easing:'cubic-bezier(.4,0,.7,.4)',fill:'forwards'});
+  await wait(250);
+  /* 2. il nastro si sfila */
+  await band.animate([{transform:'none',opacity:1},{transform:`translateX(${W*.08}px)`,offset:.35},{transform:`translate(${W*.9}px,${H*.25}px) rotate(20deg)`,opacity:0}],
+    {duration:750,easing:'cubic-bezier(.45,0,.7,.5)',fill:'forwards'}).finished;
+  /* 3. strappo: i pezzi si staccano uno alla volta, in ordine casuale */
+  const order=[0,1,2].sort(()=>Math.random()-.5);
+  setTimeout(()=>{b.v.s+=1.6},900);
+  await Promise.all(order.map((idx,n)=>new Promise(done=>setTimeout(()=>{
+    const el=pcs[idx];el.classList.add('go');const dir=idx===0?(side<0?1:-1):(side<0?-1:1),up=idx===1?-1:1;
+    el.animate([{transform:'none',opacity:1},{transform:`translate(${dir*rnd(4,10)}px,${up*rnd(2,8)}px) rotate(${dir*rnd(2,5)}deg)`,opacity:1,offset:.18},{opacity:1,offset:.75},
+      {transform:`translate(${dir*W*rnd(.55,.8)}px,${H*rnd(.25,.6)*(up<0?.4:1)}px) rotate(${dir*rnd(35,80)}deg) scale(${rnd(.85,1)})`,opacity:0}],
+      {duration:rnd(900,1150),easing:'cubic-bezier(.35,0,.65,.4)',fill:'forwards'}).finished.then(done)},n*rnd(260,380)))));
+  ov.remove();
+  await wait(500);if(showB===b)showB=null;await wait(450);document.body.classList.remove('showcase');
+  function abort(){b.el.classList.remove('wrapped');em.textContent=count;showB=null;document.body.classList.remove('showcase')}
+}
+
 /* ---------- lettura di frasi.csv ---------- */
 function parseCSV(s){const out=[];let row=[],f='',q=false;s=s.replace(/^\uFEFF/,'');
   const head=s.slice(0,Math.max(0,s.search(/\r?\n/))),SEP=(head.split(';').length>head.split(',').length)?';':',';
@@ -219,6 +294,11 @@ function parseCSV(s){const out=[];let row=[],f='',q=false;s=s.replace(/^\uFEFF/,
   return out.map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]||'').trim()])))}
 
 /* colori: copertina, motivo, testo, testo sul motivo, dorso */
+/* copertine illustrate: file in copertine/AAAA-MM.webp, colore di fondo di ciascuna */
+const COVERS={"2026-12": "#024a32", "2027-01": "#006ab3", "2027-02": "#f91e64", "2027-03": "#feb800", "2027-04": "#b175db", "2027-05": "#f9da9e", "2027-06": "#fe5900", "2027-07": "#7aa86e", "2027-08": "#ff3e34", "2027-09": "#a68e6f", "2027-10": "#23221e", "2027-11": "#bdc1c4", "2027-12": "#2035ff"};
+const hexL=h=>{const n=parseInt(h.slice(1),16),f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255)};
+const shade=(h,k)=>'#'+[16,8,0].map(s=>Math.round(((parseInt(h.slice(1),16)>>s)&255)*k).toString(16).padStart(2,'0')).join('');
+const coverCol=h=>{const dark=hexL(h)<.32;return [h,h,dark?'#f4f1ea':'#141414',dark?'#f4f1ea':'#141414',shade(h,.78)]};
 const COL=[['#1f4a3a','#f26b1d','#efe6d4','#141414','#163629'],['#1d4fd6','#f7d23e','#f4f1ea','#141414','#153ba3'],['#ec3d8c','#ffe066','#fff6f0','#141414','#bf2a6c'],
  ['#f5e72d','#1d4fd6','#141414','#f4f1ea','#d6c61b'],['#c9b8ee','#f0491f','#141414','#141414','#a995d8'],['#efe6d4','#1f4fd6','#141414','#f4f1ea','#c9bfa9'],
  ['#f26b1d','#141414','#141414','#f4f1ea','#c9520f'],['#2c5a45','#f5e72d','#efe6d4','#141414','#1f4234'],['#f0491f','#fbf8f1','#141414','#141414','#c23612'],
@@ -248,11 +328,15 @@ function buildPath(rx,ry){const pts=[],M=720;let L=0;for(let i=0;i<=M;i++){const
 function onPath(u){u=((u%1)+1)%1;const t=u*PATH.L,p=PATH.pts;let lo=0,hi=p.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(p[m].L<t)lo=m;else hi=m}
   const k=(t-p[lo].L)/Math.max(1e-6,p[hi].L-p[lo].L);return {x:p[lo].x+(p[hi].x-p[lo].x)*k,y:p[lo].y+(p[hi].y-p[lo].y)*k}}
 
+let showB=null;
 let phase=-.35,phaseV=0,mx=.5,my=.5,px=-999,py=-999,t0=0,drag=null;
 function targets(t){
   const cx=W/2,cy=H*(MOB?.5:.53),bw=PW*SM,bh=PH*SM;
   BOOKS.forEach((b,k)=>{
     const tg=b.tg,d=.6+b.seed*.8,bob=Math.sin(t*.7+b.i*1.7)*5,sway=Math.sin(t*.45+b.i)*2.2;
+    if(showB===b&&!focusB){
+      const s=Math.min(1,(H*.58)/PH,(W*.62)/PW);
+      Object.assign(tg,{x:W/2,y:H*(MOB?.47:.5),z:90,rz:0,rx:0,ry:0,s,o:1,open:0});return}
     if(focusB){
       if(b===focusB)Object.assign(tg,{x:W/2+PW/2,y:MOB?H*.45:H*.48,z:0,rz:0,rx:0,ry:0,s:1,o:1,open:b.openT});
       else{const a=Math.atan2(b.p.y-cy,b.p.x-cx);Object.assign(tg,{x:cx+Math.cos(a)*W*.65,y:cy+Math.sin(a)*H*.65,z:-200,rz:b.tilt*1.4,rx:0,ry:0,s:SM*.8,o:0,open:0})}
@@ -283,7 +367,7 @@ function loop(now){
   if(!drag)phase+=phaseV;phaseV*=Math.pow(.93,dt*60);
   targets(reduce?0:t);
   /* ordine di sovrapposizione stabile: davanti chi è più in basso sull'anello, poi il libro sotto il mouse, poi quello aperto */
-  const key=b=>b===focusB?1e7:b.hov?1e6:focusB?b.p.z:b.tg.y;
+  const key=b=>b===focusB?1e7:b===showB?5e6:b.hov?1e6:focusB?b.p.z:b.tg.y;
   [...BOOKS].sort((a,b)=>key(a)-key(b)).forEach((b,i)=>{
     if(t<.25+b.i*.07&&!reduce){b.p.x=W/2;b.p.y=H*.52;b.p.s=.05;b.p.o=0;b.p.rz=b.tilt*3}
     if(reduce)Object.assign(b.p,b.tg);else for(let s=0;s<4;s++)step(b,dt/4);
@@ -294,7 +378,7 @@ function loop(now){
 function build(){
   const MONTHS=[...new Set(ROWS.map(r=>r.data.slice(0,7)))];
   BOOKS=MONTHS.map((m,i)=>{const days=ROWS.filter(r=>r.data.startsWith(m)).map(r=>r.data);
-    return {i,m,days,first:days[0],last:days[days.length-1],c:COL[i%COL.length],v:i%7,seed:Math.sin(i*91.7)*.5+.5,tilt:[-16,12,-8,15,-13,9,-18,11,-6,17,-12,7,-10][i%13]}});
+    return {i,m,days,first:days[0],last:days[days.length-1],c:COVERS[m]?coverCol(COVERS[m]):COL[i%COL.length],img:!!COVERS[m],v:i%7,seed:Math.sin(i*91.7)*.5+.5,tilt:[-16,12,-8,15,-13,9,-18,11,-6,17,-12,7,-10][i%13]}});
   N=BOOKS.length;
   BOOKS.forEach(b=>{
     const [c1,c2,fg,fg2,sp]=b.c;
@@ -303,7 +387,7 @@ function build(){
     el.innerHTML=`<div class="b3d" style="--c1:${c1};--c2:${c2};--fg:${fg};--fg2:${fg2};--sp:${sp}">
       <div class="face back"></div><div class="face spine"></div><div class="face edge"></div><div class="face top"></div><div class="face bot"></div>
       <div class="face page1"><div class="txt"><p></p></div><span></span></div>
-      <div class="face front"><div class="cv v${b.v}"><i></i><small></small><b></b><em></em></div>
+      <div class="face front"><div class="cv ${b.img?'img':'v'+b.v}"${b.img?` style="background-image:url(copertine/${b.m}.webp)"`:''}><i></i><small></small><b></b><em></em></div>
         <div class="inside"><span class="wd"></span><b class="dn"></b><span class="mo"></span><span class="rc"></span></div></div></div>`;
     stage.appendChild(el);
     Object.assign(b,{el,sh,b3d:el.firstElementChild,front:el.querySelector('.front'),pg:el.querySelector('.page1 p'),pgWrap:el.querySelector('.page1 .txt'),sign:el.querySelector('.page1 span'),ins:el.querySelector('.inside')});
@@ -333,7 +417,7 @@ function paint(){
   BOOKS.forEach(b=>{const cv=b.el.querySelector('.cv');
     cv.querySelector('small').textContent=b.m.slice(0,4);
     cv.querySelector('b').textContent=fmt(b.first,{month:'long'});
-    cv.querySelector('em').textContent=t.count(b.days.length);
+    cv.querySelector('em').textContent=b.first>today?t.from(fmt(b.first,{day:'numeric',month:'long'})):t.count(b.days.length);
     b.sign.textContent=t.sign;
     b.el.classList.toggle('later',b.first>today);
     b.el.setAttribute('aria-label',fmt(b.first,{month:'long',year:'numeric'}))});
@@ -423,8 +507,8 @@ fetch('frasi.csv',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.arrayBu
   let txt;try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){txt=new TextDecoder('windows-1252').decode(buf)}
   ROWS=parseCSV(txt).filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.data)).sort((a,b)=>a.data<b.data?-1:1);
   BYDATE=new Map(ROWS.map(r=>[r.data,r]));FIRST=ROWS[0].data;LAST=ROWS[ROWS.length-1].data;
-  build();paint();
-  Promise.all([document.fonts.ready,introP]).then(()=>requestAnimationFrame(t=>{last=t;t0=t;loop(t)}));
+  build();paint();prepareUnwrap();
+  Promise.all([document.fonts.ready,introP]).then(()=>{requestAnimationFrame(t=>{last=t;t0=t;loop(t)});setTimeout(unwrapMonth,1600)});
 }).catch(()=>{$('#note').textContent=tx().loadErr;paint0()});
 function paint0(){$('#logo').innerHTML=tx().logo;$('#cta').hidden=true}
 }
