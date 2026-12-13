@@ -24,7 +24,7 @@ button:focus-visible,.book:focus-visible{outline:2px solid var(--ink);outline-of
 <style>
 #stage{position:fixed;inset:0;perspective:2000px;z-index:20}
 .book,.shadow{position:absolute;left:0;top:0}
-.shadow{border-radius:6px;background:rgba(60,45,25,.3);filter:blur(18px)}
+.shadow{background:var(--shimg) center/100% 100% no-repeat;will-change:transform,opacity;pointer-events:none}
 .book{width:var(--w);height:var(--h);transform-style:preserve-3d;cursor:pointer}
 .b3d{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
 .face{position:absolute;left:0;top:0;backface-visibility:hidden}
@@ -194,12 +194,18 @@ const OCC_EN={"Santa Lucia": "Saint Lucy’s Day", "Vigilia di Natale": "Christm
 let ROWS=[],BYDATE,FIRST,LAST,BOOKS=[],N=0,today=todayKey(),cur=null,focusB=null;
 const stage=$('#stage');
 
+/* ombra: un rettangolo sfocato disegnato una volta sola, poi solo spostato */
+const SHM=.22;
+{const cw=200,ch=266,m=cw*SHM,cv=document.createElement('canvas');cv.width=cw+2*m;cv.height=ch+2*m;
+ const x=cv.getContext('2d');x.shadowColor='rgba(60,45,25,.42)';x.shadowBlur=26;x.shadowOffsetX=10000;x.fillStyle='#000';
+ x.beginPath();x.roundRect?x.roundRect(m-10000,m,cw,ch,8):x.rect(m-10000,m,cw,ch);x.fill();
+ document.documentElement.style.setProperty('--shimg',`url(${cv.toDataURL()})`)}
 /* ---------- misure: i libri sono costruiti alla grandezza "aperto" e rimpiccioliti in giro ---------- */
 let W=innerWidth,H=innerHeight,MOB=W<760,PW=0,PH=0,SM=1;
 function sizes(){W=innerWidth;H=innerHeight;MOB=W<760;
   const AR=MOB?1.55:1.33;PW=MOB?Math.min(W*.47,(H*.62)/AR):Math.min(W*.34,(H*.68)/AR,440);PH=PW*AR;
   const bw=MOB?Math.min(W*.27,124):Math.max(120,Math.min(W*.115,210));SM=bw/PW;
-  BOOKS.forEach(b=>{b.el.style.setProperty('--w',PW+'px');b.el.style.setProperty('--h',PH+'px');b.b3d.style.setProperty('--w',PW+'px');b.b3d.style.setProperty('--h',PH+'px');b.b3d.style.setProperty('--d',(PW*.06)+'px');b.sh.style.width=PW+'px';b.sh.style.height=PH+'px'});
+  BOOKS.forEach(b=>{b.el.style.setProperty('--w',PW+'px');b.el.style.setProperty('--h',PH+'px');b.b3d.style.setProperty('--w',PW+'px');b.b3d.style.setProperty('--h',PH+'px');b.b3d.style.setProperty('--d',(PW*.06)+'px');b.sh.style.width=(PW*(1+2*SHM))+'px';b.sh.style.height=(PH+2*PW*SHM)+'px'});
   PATH=null;if(cur)fit(focusB)}
 let PATH=null;
 function buildPath(rx,ry){const pts=[],M=720;let L=0;for(let i=0;i<=M;i++){const a=i/M*Math.PI*2,c=Math.cos(a),s=Math.sin(a);
@@ -232,8 +238,8 @@ function render(b,zi){const p=b.p;
   b.el.style.opacity=Math.max(0,Math.min(1,p.o));b.el.style.zIndex=zi;
   b.front.style.setProperty('--open',Math.max(0,Math.min(1,p.open)).toFixed(4));
   const lift=Math.max(0,p.z)/120,op=Math.min(1,p.open);
-  b.sh.style.transform=`translate(${p.x-PW/2+10+lift*26-op*PW*.5}px,${p.y-PH/2+22+lift*46}px) rotate(${p.rz}deg) scale(${p.s*(.94-lift*.06)},${p.s*(.94-lift*.06)}) scaleX(${1+op})`;
-  b.sh.style.opacity=Math.max(0,Math.min(1,p.o))*(.8-lift*.35);b.sh.style.zIndex=zi-1}
+  b.sh.style.transform=`translate3d(${p.x-PW*(.5+SHM)+10+lift*26-op*PW*.5}px,${p.y-PH/2-PW*SHM+22+lift*46}px,0) rotate(${p.rz}deg) scale(${p.s*(.94-lift*.06)*(1+op)},${p.s*(.94-lift*.06)})`;
+  b.sh.style.opacity=(Math.max(0,Math.min(1,p.o))*(.85-lift*.35)).toFixed(3);b.sh.style.zIndex=1}
 let last=0;
 function loop(now){
   const dt=Math.min(.033,(now-last)/1000);last=now;const t=(now-t0)/1000;
