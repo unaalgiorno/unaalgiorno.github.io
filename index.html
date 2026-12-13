@@ -80,7 +80,8 @@ button:focus-visible,.book:focus-visible{outline:2px solid var(--ink);outline-of
 
 <style>
 #hero{position:fixed;left:50%;top:50.5%;z-index:30;transform:translate(-50%,-50%);text-align:center;width:min(92vw,880px);pointer-events:none;transition:opacity .6s}
-#hero>*{pointer-events:auto}
+#hero>*{pointer-events:none}#hero #cta{pointer-events:auto}
+#stage,#hero{touch-action:none}
 body.focus #hero{opacity:0}body.focus #hero>*{pointer-events:none}
 h1{font:500 clamp(40px,5.6vw,92px)/1.02 "Inter Tight",sans-serif;letter-spacing:-.045em}
 h1 .ln{display:block;overflow:hidden;padding-bottom:.06em}
@@ -273,7 +274,7 @@ function build(){
     b.p={x:innerWidth/2,y:innerHeight/2,z:0,rx:0,ry:0,rz:0,s:.05,o:0,open:0};b.v={x:0,y:0,z:0,rx:0,ry:0,rz:0,s:0,o:0,open:0};b.tg={...b.p};b.hov=0;b.openT=0;
     el.addEventListener('pointerenter',e=>{if(focusB||e.pointerType==='touch')return;b.hov=1;setTip(b)});
     el.addEventListener('pointerleave',()=>{b.hov=0;setTip(null)});
-    el.addEventListener('click',e=>{e.stopPropagation();clickBook(b)});
+    el.addEventListener('click',e=>{e.stopPropagation();if(dragged)return;clickBook(b)});
     el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();clickBook(b)}});
   });
   sizes();
@@ -339,10 +340,23 @@ function clickBook(b){
 const tip=$('#tip');
 function setTip(b){if(!b){tip.classList.remove('on');return}
   tip.textContent=cap(fmt(b.first,{month:'long',year:'numeric'}));const s=document.createElement('span');s.textContent=tx().tipN(b.days.length);tip.appendChild(s);tip.classList.add('on')}
-addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY;mx=px/W;my=py/H;tip.style.transform=`translate(${px+16}px,${py+20}px)`;
-  if(drag!==null){const dx=e.clientX-drag;drag=e.clientX;phaseV=dx*-.0007+phaseV*.4;phase+=dx*-.0028}});
-stage.addEventListener('pointerdown',e=>{if(e.target!==stage)return;if(focusB){closeBook();return}drag=e.clientX});
-addEventListener('pointerup',()=>drag=null);
+/* trascinare (mouse o dito) fa girare i libri; un tocco breve resta un clic */
+let dragged=false;
+addEventListener('pointermove',e=>{
+  if(e.pointerType!=='touch'){px=e.clientX;py=e.clientY;mx=px/W;my=py/H;tip.style.transform=`translate(${px+16}px,${py+20}px)`}
+  if(!drag)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+  drag.tot+=Math.abs(dx)+Math.abs(dy);if(drag.tot>8)dragged=true;
+  if(!dragged)return;
+  const d=Math.abs(dx)>=Math.abs(dy)?dx:(e.clientX<W/2?-dy:dy);   /* verticale: segue il giro dell'anello */
+  const k=e.pointerType==='touch'?.0045:.0028;
+  phase+=d*-k;phaseV=d*-k*.25+phaseV*.4});
+addEventListener('pointerdown',e=>{
+  if(focusB||e.target.closest('button,#lang'))return;
+  dragged=false;drag={x:e.clientX,y:e.clientY,tot:0}});
+stage.addEventListener('click',e=>{if(e.target===stage&&focusB&&!dragged)closeBook()});
+addEventListener('pointerup',()=>{drag=null});
+addEventListener('pointercancel',()=>{drag=null;dragged=false});
 addEventListener('wheel',e=>{if(!focusB)phaseV+=(e.deltaY+e.deltaX)*.00009},{passive:true});
 addEventListener('resize',sizes);
 addEventListener('keydown',e=>{if(!focusB)return;if(e.key==='Escape')closeBook();if(e.key==='ArrowLeft')$('#prev').click();if(e.key==='ArrowRight')$('#next').click()});
