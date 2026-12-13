@@ -277,7 +277,10 @@ async function unwrapMonth(){
       {transform:`translate(${dir*W*rnd(.55,.8)}px,${H*rnd(.25,.6)*(up<0?.4:1)}px) rotate(${dir*rnd(35,80)}deg) scale(${rnd(.85,1)})`,opacity:0}],
       {duration:rnd(900,1150),easing:'cubic-bezier(.35,0,.65,.4)',fill:'forwards'}).finished.then(done)},n*rnd(260,380)))));
   ov.remove();
-  await wait(500);if(showB===b)showB=null;await wait(450);document.body.classList.remove('showcase');
+  /* appena scartato, il libro si apre direttamente sulla frase di oggi */
+  await wait(350);
+  if(!focusB){const a=avail();if(a&&a>=b.first&&a<=b.last)show(a)}
+  showB=null;document.body.classList.remove('showcase');
   function abort(){b.el.classList.remove('wrapped');em.textContent=count;showB=null;document.body.classList.remove('showcase')}
 }
 
