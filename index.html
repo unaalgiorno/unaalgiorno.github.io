@@ -115,6 +115,7 @@ body.intro #mini{visibility:hidden}
 #lang button{height:36px;min-width:44px;padding:0 12px;border-radius:99px;font-size:13px;font-weight:500;color:var(--mute)}
 #lang button.on{background:var(--ink);color:var(--bg)}
 </style>
+<div id="luci" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div id="top"><div id="logo">Una al<br>giorno</div></div>
 <div id="lang" role="group" aria-label="Lingua"><button data-l="it" class="on">IT</button><button data-l="en">EN</button></div>
 
@@ -244,6 +245,20 @@ body.focus #mini,body.focus #bmLink,body.showcase #mini,body.showcase #bmLink{vi
 .cv .done span{display:block;font-size:.5em;letter-spacing:.04em;margin-top:.35em;font-weight:600}
 /* animazioni speciali di certi giorni */
 #fx{position:fixed;inset:0;width:100%;height:100%;z-index:78;pointer-events:none}
+</style>
+
+<style>
+/* luci di Natale in alto: dall'8 dicembre al 6 gennaio */
+#luci{position:fixed;left:0;right:0;top:-4px;height:clamp(56px,8.5vw,92px);z-index:45;pointer-events:none;display:none}
+body.natale #luci{display:block;animation:fade 1.2s .2s var(--out) both}
+#luci i{position:absolute;inset:0;background:url(luci/l1.webp) repeat-x 0 0/auto 100%}
+#luci i:nth-child(2){background-image:url(luci/l2.webp)}#luci i:nth-child(3){background-image:url(luci/l3.webp)}#luci i:nth-child(4){background-image:url(luci/l4.webp)}
+#luci i+i{opacity:0;animation:luci 4s linear infinite}
+#luci i:nth-child(3){animation-delay:1s}#luci i:nth-child(4){animation-delay:2s}
+@keyframes luci{0%{opacity:0}10%{opacity:1}25%{opacity:1}35%{opacity:0}100%{opacity:0}}
+body.natale #top{padding-top:calc(clamp(56px,8.5vw,92px) - 6px);transition:opacity .5s}
+body.natale.focus #top{opacity:0}
+@media (prefers-reduced-motion:reduce){#luci i+i{display:none}}
 </style>
 <button id="close" aria-label="Chiudi"><svg viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.8"><path d="M2 2l10 10M12 2 2 12"/></svg></button>
 <div id="nav"><button id="prev"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 7H2m4-4L2 7l4 4"/></svg></button><button id="todayBtn"></button><button id="next"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 7h10M8 3l4 4-4 4"/></svg></button><button id="bm" aria-pressed="false"><svg viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 1.5h8v13l-4-3.2-4 3.2z"/></svg></button><button id="copy" class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span></span></button><button id="share" class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V2M5 4.8 8 2l3 2.8M3.5 8v5.5h9V8"/></svg><span></span></button></div>
@@ -582,6 +597,7 @@ function paint(){
   $('#today').textContent=fmt(today,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   $('#ctaT').textContent=today<FIRST?t.soon:today>LAST?t.end:t.open;
   $('#note').textContent=today<FIRST?t.noteSoon:today>LAST?t.noteEnd:t.note;
+  {const md=today.slice(5);document.body.classList.toggle('natale',md>='12-08'||md<='01-06')}
   $('#todayBtn').textContent=t.today;$('#copy span').textContent=t.copy;$('#copy').setAttribute('aria-label',t.copy);$('#share span').textContent=t.share;$('#share').setAttribute('aria-label',t.share);$('#mini').setAttribute('aria-label',t.coloOpen);$('#bmTitle').textContent=t.bmTitle;$('#bmEmpty').textContent=t.bmEmpty;$$('.sheet .x').forEach(x=>x.textContent=t.close);$('#keyHint').textContent=t.keyHint;$('#keyShare').textContent=t.keyShare;$('#keyClose').textContent=t.close;updBm();
   $('#prev').setAttribute('aria-label',t.prev);$('#next').setAttribute('aria-label',t.next);$('#close').setAttribute('aria-label',t.close);$('#lang').setAttribute('aria-label',t.langLbl);
   $$('#lang button').forEach(x=>x.classList.toggle('on',x.dataset.l===lang));
