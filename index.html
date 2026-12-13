@@ -232,7 +232,8 @@ function targets(t){
     if(!b.hov&&dist<R&&dist>0){const f=(1-dist/R)*bw*.35;x+=dx/dist*f;y+=dy/dist*f}
     Object.assign(tg,{x,y,z:b.hov?70:0,rz:b.tilt+sway+(b.hov?-b.tilt*.55:0),rx:(my-.5)*-16+(b.hov?-6:0),ry:(mx-.5)*22+(b.hov?8:0),s:SM*(1-top*.25)*(b.hov?1.07:1),o:1,open:b.hov?.06:0});
   })}
-const KS={x:120,y:120,z:140,rx:160,ry:160,rz:120,s:170,o:90,open:90},CS={x:17,y:17,z:20,rx:18,ry:18,rz:15,s:21,o:19,open:19};
+/* x e y senza rimbalzo (smorzamento critico): girando veloci i libri non si scavalcano */
+const KS={x:260,y:260,z:140,rx:160,ry:160,rz:120,s:170,o:90,open:90},CS={x:33,y:33,z:20,rx:18,ry:18,rz:15,s:21,o:19,open:19};
 function step(b,dt){for(const k in KS){const a=(b.tg[k]-b.p[k])*KS[k]-b.v[k]*CS[k];b.v[k]+=a*dt;b.p[k]+=b.v[k]*dt}}
 function render(b,zi){const p=b.p;
   b.el.style.transform=`translate3d(${p.x-PW/2}px,${p.y-PH/2}px,${p.z}px) rotateZ(${p.rz}deg) rotateX(${p.rx}deg) rotateY(${p.ry}deg) scale(${p.s})`;
@@ -247,7 +248,9 @@ function loop(now){
   if(!focusB&&!drag&&!reduce)phase+=dt*.035;
   if(!drag)phase+=phaseV;phaseV*=Math.pow(.93,dt*60);
   targets(reduce?0:t);
-  [...BOOKS].sort((a,b)=>(a.p.z+a.p.s*40)-(b.p.z+b.p.s*40)).forEach((b,i)=>{
+  /* ordine di sovrapposizione stabile: davanti chi è più in basso sull'anello, poi il libro sotto il mouse, poi quello aperto */
+  const key=b=>b===focusB?1e7:b.hov?1e6:focusB?b.p.z:b.tg.y;
+  [...BOOKS].sort((a,b)=>key(a)-key(b)).forEach((b,i)=>{
     if(t<.25+b.i*.07&&!reduce){b.p.x=W/2;b.p.y=H*.52;b.p.s=.05;b.p.o=0;b.p.rz=b.tilt*3}
     if(reduce)Object.assign(b.p,b.tg);else for(let s=0;s<4;s++)step(b,dt/4);
     render(b,b===focusB?65:b.hov?28:2+i*2)});
