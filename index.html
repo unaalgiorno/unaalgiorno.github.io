@@ -245,7 +245,7 @@ let last=0;
 function loop(now){
   const dt=Math.min(.033,(now-last)/1000);last=now;const t=(now-t0)/1000;
   if(!focusB&&!drag&&!reduce)phase+=dt*.035;
-  phase+=phaseV;phaseV*=Math.pow(.93,dt*60);
+  if(!drag)phase+=phaseV;phaseV*=Math.pow(.93,dt*60);
   targets(reduce?0:t);
   [...BOOKS].sort((a,b)=>(a.p.z+a.p.s*40)-(b.p.z+b.p.s*40)).forEach((b,i)=>{
     if(t<.25+b.i*.07&&!reduce){b.p.x=W/2;b.p.y=H*.52;b.p.s=.05;b.p.o=0;b.p.rz=b.tilt*3}
@@ -345,12 +345,16 @@ let dragged=false;
 function dragStart(x,y,target){if(focusB||target.closest('button,#lang'))return false;dragged=false;drag={x,y,tot:0};return true}
 function dragMove(x,y,touch){
   if(!drag)return;
-  const dx=x-drag.x,dy=y-drag.y;drag.x=x;drag.y=y;
+  const dx=x-drag.x,dy=y-drag.y;
   drag.tot+=Math.abs(dx)+Math.abs(dy);if(drag.tot>8)dragged=true;
+  /* l'anello segue il dito: si misura di quanto gira il dito attorno al centro */
+  const cx=W/2,cy=H*(MOB?.5:.53);
+  const a0=Math.atan2(drag.y-cy,drag.x-cx),a1=Math.atan2(y-cy,x-cx);
+  let da=a1-a0;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;
+  if(Math.hypot(x-cx,y-cy)<40)da=0;
+  drag.x=x;drag.y=y;
   if(!dragged)return;
-  const d=Math.abs(dx)>=Math.abs(dy)?dx:(x<W/2?-dy:dy);   /* verticale: segue il giro dell'anello */
-  const k=touch?.0045:.0028;
-  phase+=d*-k;phaseV=d*-k*.25+phaseV*.4}
+  phase+=da;phaseV=da*.5+phaseV*.5}
 /* mouse e penna */
 addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;
   px=e.clientX;py=e.clientY;mx=px/W;my=py/H;tip.style.transform=`translate(${px+16}px,${py+20}px)`;dragMove(e.clientX,e.clientY,false)});
