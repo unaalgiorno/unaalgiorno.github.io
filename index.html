@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Inter+Tight:wght@500;600;700&family=Space+Grotesk:wght@500;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#17150f);--ink:light-dark(#141414,#f1ede3);--paper:light-dark(#fbfaf6,#24211a);--mute:light-dark(#6f6a60,#a7a093);--line:light-dark(rgba(20,20,20,.12),rgba(241,237,227,.16));--out:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+:root{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");color-scheme:light dark;--bg:light-dark(#f4f1ea,#17150f);--ink:light-dark(#141414,#f1ede3);--paper:light-dark(#fbfaf6,#24211a);--mute:light-dark(#6f6a60,#a7a093);--line:light-dark(rgba(20,20,20,.12),rgba(241,237,227,.16));--out:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.34,1.56,.64,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;margin:0}
 html,body{height:100%}
@@ -64,15 +64,20 @@ button:focus-visible,.book:focus-visible{outline:2px solid var(--ink);outline-of
 .edge{width:var(--d);height:calc(var(--h) - 6px);margin:calc(var(--h)/-2 + 3px) 0 0 calc(var(--d)/-2);transform:rotateY(90deg) translateZ(calc(var(--w)/2 - 3px));background:repeating-linear-gradient(90deg,#f6f1e4 0 1px,#e2dbca 1px 2px)}
 .top,.bot{width:calc(var(--w) - 5px);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--w)/-2 + 1px);background:repeating-linear-gradient(0deg,#f6f1e4 0 1px,#e2dbca 1px 2px)}
 .top{transform:rotateX(90deg) translateZ(calc(var(--h)/2 - 3px))}.bot{transform:rotateX(-90deg) translateZ(calc(var(--h)/2 - 3px))}
-.book.later .cv.img,.book.wrapped .cv.img,#unwrap .cv{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 .6em,transparent .6em 1.4em)!important}
+.book.later .cv.img,.book.wrapped .cv.img,#unwrap .cv{background-image:var(--grain),repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 .6em,transparent .6em 1.4em)!important}
 .book.later .cv.img i,.book.wrapped .cv.img i,#unwrap .cv i{display:block;left:0;right:0;top:36%;height:11%;background:rgba(255,255,255,.88);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .book.later .cv.img i::after,.book.wrapped .cv.img i::after{content:"";position:absolute;left:50%;top:50%;width:62%;aspect-ratio:520/274;transform:translate(-50%,-50%) rotate(-4deg);background:url(fiocco.webp) center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
 .cv.img{background-size:cover;background-position:center}
 .cv.img i{display:none}
 #unwrap{position:fixed;z-index:120;pointer-events:none}
-#unwrap .pc{position:absolute;inset:0;will-change:transform}
-#unwrap .pc.go{filter:drop-shadow(0 0 .7px #fff) drop-shadow(0 0 .9px rgba(255,255,255,.95)) drop-shadow(0 3px 5px rgba(0,0,0,.25))}
-#unwrap .pc .cv{position:absolute;inset:0;width:var(--w);padding:calc(var(--w)*.1) calc(var(--w)*.11)}
+#unwrap .cv{position:absolute;inset:0;width:var(--w);padding:calc(var(--w)*.1) calc(var(--w)*.11)}
+#unwrap .half{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 0}
+#unwrap .pane{position:absolute;top:0}
+#unwrap .pane.back{background:#f6f2e9 var(--grain)}
+#unwrap .mir{position:absolute;inset:0;transform:scaleX(-1)}
+#unwrap .edge{position:absolute;inset:0;background-size:100% 100%;opacity:0}
+#unwrap.torn .edge{opacity:1}
+#unwrap .crack{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
 #unwrap .band{position:absolute;left:-1%;right:-1%;top:36%;height:11%;background:rgba(255,255,255,.93);box-shadow:0 2px 4px rgba(0,0,0,.2)}
 #unwrap .bow{position:absolute;left:50%;top:41.5%;width:74%;aspect-ratio:520/274;transform:translate(-50%,-50%) rotate(-4deg);background:url(fiocco.webp) center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
 .cv.img b{text-shadow:0 .02em .12em rgba(0,0,0,.18)}
@@ -260,22 +265,48 @@ async function unwrapMonth(){
   const st=b.b3d.getAttribute('style')+`;--w:${r.width}px;--h:${r.height}px`,cv=b.el.querySelector('.cv');
   const txt=[...cv.children].filter(e=>e.tagName!=='I').map(e=>e.outerHTML).join('');
   const rnd=(a,b)=>a+Math.random()*(b-a);
-  /* linea di strappo verticale e frastagliata, da cima a fondo */
-  const V=[];{let x=rnd(38,62);for(let k=0;k<=14;k++){const y=k/14*100;x+=rnd(-4.5,4.5);x=Math.max(22,Math.min(78,x));V.push([x,y])}V[0][1]=-2;V[14][1]=102}
-  /* seconda linea, quasi orizzontale, che parte dal bordo e incontra la prima */
-  const m=Math.round(rnd(5,9)),side=Math.random()<.5?-1:1,H=[];
-  {const [ex,ey]=V[m],x0=side<0?-2:102;for(let k=0;k<=8;k++){const f=k/8,x=x0+(ex-x0)*f,y=ey+rnd(-5,5)*(k&&k<8?1:0)+(1-f)*rnd(-8,8);H.push([x,k===8?ey:y])}}
-  const P=pts=>`polygon(${pts.map(([x,y])=>`${x.toFixed(2)}% ${y.toFixed(2)}%`).join(',')})`;
-  const Vt=V.slice(0,m+1),Vb=V.slice(m),Hr=[...H].reverse();
-  const big=side<0?[...V,[102,102],[102,-2]]:[...V,[-2,102],[-2,-2]];
-  const pieces=[P(big),
-    side<0?P([[-2,-2],...Vt,...Hr]):P([[102,-2],...Vt,...Hr]),
-    side<0?P([...H,...Vb,[-2,102]]):P([...H,...Vb,[102,102]])];
-  /* un poligono per pezzo, tutti con la stessa carta sotto: combaciano lungo gli strappi */
-  ov.innerHTML=pieces.map(c=>`<div class="pc"><div class="cv img" style="${st};clip-path:${c}">${txt}</div></div>`).join('')+'<div class="band"></div><div class="bow"></div>';
+  const CW=r.width,CH=r.height,dpr=Math.min(2,devicePixelRatio||1);
+  /* linea di strappo: una "camminata correlata" di tanti punti, che vaga e si sfilaccia come carta vera */
+  const NP=170,T=[];{let x=CW*rnd(.44,.56),v=0;
+    for(let k=0;k<=NP;k++){v+=rnd(-.9,.9)*CW/300;v*=.86;x+=v+rnd(-.35,.35)*CW/300;
+      x=Math.max(CW*.3,Math.min(CW*.7,x));T.push([x,k/NP*CH])}}
+  T[0][1]=-3;T[NP][1]=CH+3;
+  const minX=Math.min(...T.map(q=>q[0])),maxX=Math.max(...T.map(q=>q[0]));
+  const pts=a=>a.map(([x,y])=>`${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',');
+  const clipL=`polygon(-4px -4px,${pts(T)},-4px ${CH+4}px)`,clipR=`polygon(${CW+4}px -4px,${pts(T)},${CW+4}px ${CH+4}px)`;
+  /* bordo bianco fibroso, disegnato una volta sola su canvas */
+  const edge=(()=>{const c=document.createElement('canvas');c.width=CW*dpr;c.height=CH*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);
+    g.lineCap='round';g.lineJoin='round';
+    for(let k=1;k<T.length;k++){g.strokeStyle='rgba(252,250,244,.97)';g.lineWidth=rnd(2.2,4.4)*CW/260;g.beginPath();g.moveTo(...T[k-1]);g.lineTo(...T[k]);g.stroke()}
+    for(let k=0;k<T.length*3;k++){const q=T[Math.floor(Math.random()*T.length)],a=rnd(0,Math.PI*2),l=rnd(1,4.5)*CW/260;
+      g.strokeStyle=`rgba(255,255,255,${rnd(.35,.9)})`;g.lineWidth=rnd(.3,.8);g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(q[0]+Math.cos(a)*l,q[1]+Math.sin(a)*l*.6);g.stroke()}
+    return c.toDataURL()})();
+  const cvHTML=`<div class="cv img" style="${st}">${txt}</div>`;
+  /* ogni metà è fatta di strisce verticali annidate: così la carta si incurva invece di ruotare rigida */
+  const half=(left)=>{
+    const N=CW<260?12:16,ext=left?maxX+4:CW-minX+4,w=ext/N,clip=left?clipL:clipR;
+    const hw=document.createElement('div');hw.className='half';let parent=hw;const S=[];
+    for(let i=0;i<N;i++){
+      const off=left?-i*w:-(CW-(i+1)*w);
+      const s=document.createElement('div');s.className='strip '+(left?'fw':'bw');s.style.width=w+'px';s.style.height=CH+'px';
+      if(i===0)s.style[left?'left':'right']='0';
+      s.innerHTML=`<div class="face"><div class="pane" style="left:${off}px;width:${CW}px;height:${CH}px;clip-path:${clip}">${cvHTML}<b class="edge" style="background-image:url(${edge})"></b></div><div class="sh"></div></div>`+
+        `<div class="face bk"><div class="mir"><div class="pane back" style="left:${off}px;width:${CW}px;height:${CH}px;clip-path:${clip}"><b class="edge" style="background-image:url(${edge})"></b></div></div><div class="sh"></div></div>`;
+      parent.append(s);parent=s;S.push({s,fs:s.children[0].lastChild,bs:s.children[1].lastChild});
+    }
+    ov.append(hw);return {hw,S,N,left};
+  };
+  ov.style.perspective=Math.round(CW*4)+'px';
+  const L=half(true),R=half(false);
+  /* crepa che corre: parte dal punto del fiocco e si allunga verso l'alto e verso il basso */
+  const mid=Math.round(NP*.415),path=a=>'M'+a.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L');
+  const crack=document.createElementNS('http://www.w3.org/2000/svg','svg');crack.setAttribute('class','crack');crack.setAttribute('viewBox',`0 0 ${CW} ${CH}`);
+  const up=T.slice(0,mid+1).reverse(),dn=T.slice(mid);
+  crack.innerHTML=[up,dn].map(a=>`<path pathLength="1" d="${path(a)}" stroke="#fcfaf4" stroke-width="${(3.4*CW/260).toFixed(2)}"/><path pathLength="1" d="${path(a)}" stroke="rgba(40,25,10,.6)" stroke-width="${(1.5*CW/260).toFixed(2)}"/>`).join('');
+  ov.append(crack);ov.insertAdjacentHTML('beforeend','<div class="band"></div><div class="bow"></div>');
   document.body.appendChild(ov);
   b.el.classList.remove('wrapped');em.textContent=count;
-  const pcs=[...ov.querySelectorAll('.pc')],band=ov.querySelector('.band'),bow=ov.querySelector('.bow');
+  const band=ov.querySelector('.band'),bow=ov.querySelector('.bow');
   await ov.animate([{transform:'none'},{transform:'scale(1.025) rotate(-.6deg)'},{transform:'none'}],{duration:320,easing:'ease-in-out'}).finished;
   /* 1. il fiocco salta via */
   bow.animate([{transform:'translate(-50%,-50%) rotate(-4deg)'},{transform:'translate(-35%,-95%) rotate(-14deg) scale(1.08)',offset:.3},
@@ -284,14 +315,43 @@ async function unwrapMonth(){
   /* 2. il nastro si sfila */
   await band.animate([{transform:'none',opacity:1},{transform:`translateX(${W*.08}px)`,offset:.35},{transform:`translate(${W*.9}px,${H*.25}px) rotate(20deg)`,opacity:0}],
     {duration:750,easing:'cubic-bezier(.45,0,.7,.5)',fill:'forwards'}).finished;
-  /* 3. strappo: i pezzi si staccano uno alla volta, in ordine casuale */
-  const order=[0,1,2].sort(()=>Math.random()-.5);
-  setTimeout(()=>{b.v.s+=1.6},900);
-  await Promise.all(order.map((idx,n)=>new Promise(done=>setTimeout(()=>{
-    const el=pcs[idx];el.classList.add('go');const dir=idx===0?(side<0?1:-1):(side<0?-1:1),up=idx===1?-1:1;
-    el.animate([{transform:'none',opacity:1},{transform:`translate(${dir*rnd(4,10)}px,${up*rnd(2,8)}px) rotate(${dir*rnd(2,5)}deg)`,opacity:1,offset:.18},{opacity:1,offset:.75},
-      {transform:`translate(${dir*W*rnd(.55,.8)}px,${H*rnd(.25,.6)*(up<0?.4:1)}px) rotate(${dir*rnd(35,80)}deg) scale(${rnd(.85,1)})`,opacity:0}],
-      {duration:rnd(900,1150),easing:'cubic-bezier(.35,0,.65,.4)',fill:'forwards'}).finished.then(done)},n*rnd(260,380)))));
+  /* 3. lo strappo corre dal centro verso i bordi, a scatti come la carta vera */
+  crack.querySelectorAll('path').forEach(pth=>pth.animate([{strokeDashoffset:1},{strokeDashoffset:.62,offset:.3},{strokeDashoffset:.55,offset:.45},{strokeDashoffset:0}],
+    {duration:620,easing:'cubic-bezier(.5,0,.6,1)',fill:'forwards'}));
+  ov.animate([{transform:'none'},{transform:'translateX(.6px)'},{transform:'translateX(-.6px)'},{transform:'none'}],{duration:180,iterations:3});
+  await wait(640);
+  /* 4. le due metà si aprono arricciandosi verso l'esterno, poi cadono ondeggiando */
+  ov.classList.add('torn');crack.remove();
+  setTimeout(()=>{b.v.s+=1.2},500);
+  await new Promise(done=>{
+    const t0=performance.now(),D=1800,lag=140;
+    const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+    const step=now=>{
+      for(const hf of [L,R]){
+        const tau=now-t0-(hf.left?0:lag),sg=hf.left?-1:1,dir=hf.left?-1:1;
+        const p=Math.max(0,Math.min(1,tau/1150)),q=ease(p),base=150*q;
+        const ff=Math.max(0,(tau-700)/1300);
+        const K=(60*(1-1.5*p)+20)*Math.sin(Math.PI*Math.min(1,p*1.1))+28*Math.sin(ff*7+(hf.left?0:1.3))*Math.min(1,ff*2);
+        let prev=0;
+        hf.S.forEach((st,i)=>{
+          const u=(i+1)/hf.N;let A=Math.max(0,Math.min(178,base+K*u*u));if(A<prev)A=prev;
+          const d=A-prev;prev=A;
+          st.s.style.transform=`rotateY(${sg*d}deg)`+(i===0?' translateZ(1px)':'');
+          const lit=Math.sin(A*Math.PI/180);
+          st.fs.style.opacity=(.04+.5*lit*lit*(A<90?1:0)).toFixed(3);
+          st.bs.style.opacity=(.02+.22*lit*lit*(A>=90?1:0)).toFixed(3);
+        });
+        /* caduta leggera: scende accelerando poco (l'aria la frena) e ondeggia */
+        const f=Math.max(0,Math.min(1,(tau-450)/(D-450)));
+        const y=CH*1.05*(f*f*.8+f*.2),x=dir*CW*(.12*f+.06*Math.sin(f*7.5)*f);
+        const rz=dir*(14*f)+9*Math.sin(f*8)*f,op=1-Math.max(0,(f-.5)/.5);
+        hf.hw.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${rz.toFixed(2)}deg)`;
+        hf.hw.style.opacity=op.toFixed(3);
+      }
+      if(now-t0<D+lag)requestAnimationFrame(step);else done();
+    };
+    requestAnimationFrame(step);
+  });
   ov.remove();
   /* appena scartato, il libro si apre direttamente sulla frase di oggi */
   await wait(350);
