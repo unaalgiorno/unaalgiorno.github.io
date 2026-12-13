@@ -342,21 +342,26 @@ function setTip(b){if(!b){tip.classList.remove('on');return}
   tip.textContent=cap(fmt(b.first,{month:'long',year:'numeric'}));const s=document.createElement('span');s.textContent=tx().tipN(b.days.length);tip.appendChild(s);tip.classList.add('on')}
 /* trascinare (mouse o dito) fa girare i libri; un tocco breve resta un clic */
 let dragged=false;
-addEventListener('pointermove',e=>{
-  if(e.pointerType!=='touch'){px=e.clientX;py=e.clientY;mx=px/W;my=py/H;tip.style.transform=`translate(${px+16}px,${py+20}px)`}
+function dragStart(x,y,target){if(focusB||target.closest('button,#lang'))return false;dragged=false;drag={x,y,tot:0};return true}
+function dragMove(x,y,touch){
   if(!drag)return;
-  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+  const dx=x-drag.x,dy=y-drag.y;drag.x=x;drag.y=y;
   drag.tot+=Math.abs(dx)+Math.abs(dy);if(drag.tot>8)dragged=true;
   if(!dragged)return;
-  const d=Math.abs(dx)>=Math.abs(dy)?dx:(e.clientX<W/2?-dy:dy);   /* verticale: segue il giro dell'anello */
-  const k=e.pointerType==='touch'?.0045:.0028;
-  phase+=d*-k;phaseV=d*-k*.25+phaseV*.4});
-addEventListener('pointerdown',e=>{
-  if(focusB||e.target.closest('button,#lang'))return;
-  dragged=false;drag={x:e.clientX,y:e.clientY,tot:0}});
+  const d=Math.abs(dx)>=Math.abs(dy)?dx:(x<W/2?-dy:dy);   /* verticale: segue il giro dell'anello */
+  const k=touch?.0045:.0028;
+  phase+=d*-k;phaseV=d*-k*.25+phaseV*.4}
+/* mouse e penna */
+addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;
+  px=e.clientX;py=e.clientY;mx=px/W;my=py/H;tip.style.transform=`translate(${px+16}px,${py+20}px)`;dragMove(e.clientX,e.clientY,false)});
+addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')dragStart(e.clientX,e.clientY,e.target)});
+addEventListener('pointerup',e=>{if(e.pointerType!=='touch')drag=null});
+/* dito: eventi touch, che funzionano anche su iPhone */
+document.addEventListener('touchstart',e=>{const p=e.touches[0];if(e.touches.length===1)dragStart(p.clientX,p.clientY,e.target);else drag=null},{passive:true});
+document.addEventListener('touchmove',e=>{if(!drag)return;const p=e.touches[0];dragMove(p.clientX,p.clientY,true);if(dragged&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener('touchend',()=>{drag=null},{passive:true});
+document.addEventListener('touchcancel',()=>{drag=null},{passive:true});
 stage.addEventListener('click',e=>{if(e.target===stage&&focusB&&!dragged)closeBook()});
-addEventListener('pointerup',()=>{drag=null});
-addEventListener('pointercancel',()=>{drag=null;dragged=false});
 addEventListener('wheel',e=>{if(!focusB)phaseV+=(e.deltaY+e.deltaX)*.00009},{passive:true});
 addEventListener('resize',sizes);
 addEventListener('keydown',e=>{if(!focusB)return;if(e.key==='Escape')closeBook();if(e.key==='ArrowLeft')$('#prev').click();if(e.key==='ArrowRight')$('#next').click()});
