@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Una al giorno</title>
+<meta name="claude:search" content="Una pagina che mostra una frase breve e ironica per ogni giorno, in italiano o in inglese, scelta in base alla data italiana. Tredici libri colorati, uno per mese, girano attorno al titolo; quello del mese corrente si apre come un libro: a sinistra la data e la ricorrenza, a destra la frase. Simile a un calendario da tavolo con una frase al giorno.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Inter+Tight:wght@500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#17150f);--ink:light-dark(#141414,#f1ede3);--paper:light-dark(#fbfaf6,#24211a);--mute:light-dark(#6f6a60,#a7a093);--line:light-dark(rgba(20,20,20,.12),rgba(241,237,227,.16));--out:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,.book:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;inset:0;perspective:2000px;z-index:20}
+.book,.shadow{position:absolute;left:0;top:0}
+.shadow{border-radius:6px;background:rgba(60,45,25,.3);filter:blur(18px)}
+.book{width:var(--w);height:var(--h);transform-style:preserve-3d;cursor:pointer}
+.b3d{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
+.face{position:absolute;left:0;top:0;backface-visibility:hidden}
+.front{width:var(--w);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--w)/-2);transform-origin:0 50%;
+  transform:translateZ(calc(var(--d)/2)) rotateY(calc(var(--open,0)*-180deg));transform-style:preserve-3d;backface-visibility:visible;border-radius:2px 6px 6px 2px}
+/* copertine: sette composizioni diverse */
+.cv{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:var(--c1);color:var(--fg);backface-visibility:hidden;padding:10% 11%;display:flex;flex-direction:column}
+.cv::after{content:"";position:absolute;left:3.2%;top:0;bottom:0;width:1.6%;background:linear-gradient(90deg,rgba(0,0,0,.18),rgba(255,255,255,.22),rgba(0,0,0,.05))}
+.cv small{position:relative;font-size:calc(var(--w)*.05);font-weight:500;opacity:.85}
+.cv b{position:relative;font:700 calc(var(--w)*.15)/.9 "Inter Tight",sans-serif;letter-spacing:-.05em;margin-top:auto;white-space:nowrap}
+.cv em{position:relative;font-style:normal;font-size:calc(var(--w)*.05);margin-top:7%;opacity:.85}
+.cv i{position:absolute;font-style:normal}
+.v0 i{right:-14%;top:12%;width:66%;aspect-ratio:1;border-radius:50%;background:var(--c2)}
+.v1 i{left:0;right:0;top:24%;height:30%;background:repeating-linear-gradient(0deg,var(--c2) 0 9%,transparent 9% 18%)}
+.v2 i{right:6%;top:4%;font:700 calc(var(--w)*.62)/1 "Space Grotesk",sans-serif;letter-spacing:-.06em;color:var(--c2)}
+.v3 i{left:22%;right:22%;top:16%;height:46%;border-radius:999px 999px 0 0;background:var(--c2)}
+.v4 i{inset:0;background:linear-gradient(135deg,transparent 50%,var(--c2) 50%);opacity:.95}
+.v4 b,.v4 em{color:var(--fg2)}
+.v5 i{left:12%;right:12%;top:12%;height:44%;background:radial-gradient(circle,var(--c2) 26%,transparent 28%) 0 0/20% 20%}
+.v6 i{left:-24%;top:-14%;width:96%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,var(--c2) 0 6%,transparent 6% 12%)}
+.v6 small{align-self:flex-end}
+/* interno: a sinistra la data, a destra la frase */
+.inside{position:absolute;inset:0;border-radius:6px 2px 2px 6px;transform:rotateY(180deg);backface-visibility:hidden;background:var(--c1);color:var(--fg);
+  box-shadow:inset -14px 0 20px -10px rgba(0,0,0,.28);padding:13% 11% 12% 13%;display:flex;flex-direction:column;overflow:hidden}
+.inside .wd{font:500 calc(var(--w)*.08)/1.1 "Space Grotesk",sans-serif}
+.inside .dn{font:700 calc(var(--w)*.46)/.9 "Space Grotesk",sans-serif;letter-spacing:-.06em;margin:4% 0 2% -.04em}
+.inside .mo{font:500 calc(var(--w)*.08)/1.1 "Space Grotesk",sans-serif}
+.inside .rc{margin-top:auto;font:600 calc(var(--w)*.064)/1.25 "Inter Tight",sans-serif;padding-top:7%;border-top:1px solid currentColor;overflow-wrap:break-word}
+.inside .rc:empty{display:none}
+.page1{width:calc(var(--w)*.97);height:calc(var(--h)*.97);margin:calc(var(--h)*-.485) 0 0 calc(var(--w)*-.495);transform:translateZ(calc(var(--d)/2 - 1.5px));
+  background:#fbf8f1;color:#141414;border-radius:1px 4px 4px 1px;box-shadow:inset 16px 0 20px -14px rgba(0,0,0,.3);overflow:hidden}
+.page1 .txt{position:absolute;left:15%;right:12%;top:13%;bottom:15%;display:grid;place-items:center}
+.page1 p{font:600 calc(var(--w)*.09)/1.3 "Inter Tight",sans-serif;letter-spacing:-.012em;text-align:center;text-wrap:balance}
+.page1 span{position:absolute;left:15%;right:12%;bottom:6%;text-align:center;font-size:calc(var(--w)*.04);color:#8a847a}
+.back{width:var(--w);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--w)/-2);transform:rotateY(180deg) translateZ(calc(var(--d)/2));background:var(--sp);border-radius:6px 2px 2px 6px}
+.spine{width:var(--d);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--d)/-2);transform:rotateY(-90deg) translateZ(calc(var(--w)/2));background:linear-gradient(90deg,rgba(0,0,0,.25),rgba(255,255,255,.12) 40%,rgba(0,0,0,.2)),var(--sp);border-radius:3px}
+.edge{width:var(--d);height:calc(var(--h) - 6px);margin:calc(var(--h)/-2 + 3px) 0 0 calc(var(--d)/-2);transform:rotateY(90deg) translateZ(calc(var(--w)/2 - 3px));background:repeating-linear-gradient(90deg,#f6f1e4 0 1px,#e2dbca 1px 2px)}
+.top,.bot{width:calc(var(--w) - 5px);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--w)/-2 + 1px);background:repeating-linear-gradient(0deg,#f6f1e4 0 1px,#e2dbca 1px 2px)}
+.top{transform:rotateX(90deg) translateZ(calc(var(--h)/2 - 3px))}.bot{transform:rotateX(-90deg) translateZ(calc(var(--h)/2 - 3px))}
+.book.later .cv{filter:saturate(.6)}
+</style>
+<div id="stage"></div>
+
+<style>
+#top{position:fixed;left:0;right:0;top:0;z-index:40;display:flex;justify-content:center;padding-top:24px;pointer-events:none}
+#logo{font:700 25px/.86 "Inter Tight",sans-serif;letter-spacing:-.04em;text-align:center;animation:fade .8s .1s var(--out) both}
+#meta{position:fixed;left:28px;top:28px;z-index:40;font-size:13px;color:var(--mute);line-height:1.5;animation:fade .8s .3s both}
+#meta b{color:var(--ink);font-weight:500}
+#lang{position:fixed;right:24px;top:22px;z-index:60;display:flex;gap:4px;padding:4px;border-radius:99px;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);box-shadow:0 8px 24px -14px rgba(60,45,25,.35);animation:fade .8s .3s both}
+#lang button{height:36px;min-width:44px;padding:0 12px;border-radius:99px;font-size:13px;font-weight:500;color:var(--mute)}
+#lang button.on{background:var(--ink);color:var(--bg)}
+</style>
+<div id="top"><div id="logo">Una al<br>giorno</div></div>
+<div id="meta"></div>
+<div id="lang" role="group" aria-label="Lingua"><button data-l="it" class="on">IT</button><button data-l="en">EN</button></div>
+
+<style>
+#hero{position:fixed;left:50%;top:50.5%;z-index:30;transform:translate(-50%,-50%);text-align:center;width:min(92vw,880px);pointer-events:none;transition:opacity .6s}
+#hero>*{pointer-events:auto}
+body.focus #hero{opacity:0}body.focus #hero>*{pointer-events:none}
+h1{font:500 clamp(40px,5.6vw,92px)/1.02 "Inter Tight",sans-serif;letter-spacing:-.045em}
+h1 .ln{display:block;overflow:hidden;padding-bottom:.06em}
+h1 .ln>span{display:inline-block;transform:translateY(110%);animation:rise 1.1s var(--out) forwards}
+h1 .ln:nth-child(2)>span{animation-delay:.12s}
+@keyframes rise{to{transform:none}}
+#mini{display:inline-block;width:.62em;height:.84em;vertical-align:-.1em;margin:0 .12em 0 .08em;border-radius:3px;transform:rotate(-9deg);background:var(--mc,#f26b1d);box-shadow:0 .08em .18em rgba(40,30,20,.28);transition:transform .8s var(--spring)}
+#mini:hover{transform:rotate(4deg) scale(1.12)}
+#sub{margin:22px auto 26px;color:var(--mute);font-size:clamp(15px,1.2vw,18px);animation:fade .9s .45s var(--out) both}
+#sub b{color:var(--ink);font-weight:500}
+#cta{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 24px;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:500;font-size:15px;animation:fade .9s .55s var(--out) both;transition:transform .35s var(--spring)}
+#cta:hover{transform:scale(1.05)}
+#cta svg{width:14px}
+#note{margin-top:18px;font-size:13px;color:var(--mute);animation:fade .9s .65s var(--out) both}
+</style>
+<div id="hero">
+  <h1><span class="ln"><span id="h1a">Una frase</span></span><span class="ln"><span><span id="h1b">al giorno</span> <span id="mini" aria-hidden="true"></span> <span id="h1c">per noi.</span></span></span></h1>
+  <p id="sub"><span id="subL">Oggi è</span> <b id="today"></b></p>
+  <button id="cta"><span id="ctaT"></span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 7h10M8 3l4 4-4 4"/></svg></button>
+  <p id="note"></p>
+</div>
+
+<style>
+#close{position:fixed;left:24px;top:22px;z-index:80;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;transform:scale(0) rotate(-90deg);transition:transform .5s var(--spring)}
+body.focus #close{transform:none}
+#close svg{width:14px}
+#nav{position:fixed;left:50%;bottom:26px;z-index:80;display:flex;align-items:center;gap:8px;transform:translate(-50%,110px);transition:transform .6s var(--out)}
+body.focus #nav{transform:translate(-50%,0)}
+#nav button{height:44px;min-width:44px;padding:0 14px;border-radius:99px;background:color-mix(in srgb,var(--paper) 92%,transparent);box-shadow:0 8px 22px -12px rgba(60,45,25,.4);display:grid;place-items:center;font-size:14px;font-weight:500;transition:transform .35s var(--spring),opacity .3s;white-space:nowrap}
+#nav button:hover{transform:scale(1.06)}
+#nav button:disabled{opacity:.3;cursor:default;transform:none}
+#nav #copy{background:var(--ink);color:var(--bg);margin-left:6px}
+#nav svg{width:15px}
+#toast{position:fixed;left:50%;bottom:30px;z-index:95;transform:translate(-50%,30px);opacity:0;padding:11px 18px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:14px;transition:all .5s var(--out);pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+body.focus #toast{bottom:86px}
+#tip{position:fixed;left:0;top:0;z-index:90;pointer-events:none;padding:7px 12px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:500;white-space:nowrap;opacity:0;transition:opacity .25s}
+#tip.on{opacity:1}
+#tip span{opacity:.65;font-weight:400;margin-left:6px}
+#sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.focus #meta{visibility:hidden}
+@media (max-width:760px){
+  #meta{display:none}
+  #top{padding-top:18px}#logo{font-size:21px}
+  #lang{right:14px;top:14px}#lang button{min-width:40px;padding:0 10px}
+  h1{font-size:10.6vw}
+  #sub{margin:14px auto 18px}
+  #note{max-width:28ch;margin-inline:auto}
+  #close{left:14px;top:14px}
+  #nav{bottom:22px;gap:6px}#nav button{padding:0 12px}
+}
+</style>
+<button id="close" aria-label="Chiudi"><svg viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.8"><path d="M2 2l10 10M12 2 2 12"/></svg></button>
+<div id="nav"><button id="prev"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 7H2m4-4L2 7l4 4"/></svg></button><button id="todayBtn"></button><button id="next"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 7h10M8 3l4 4-4 4"/></svg></button><button id="copy"></button></div>
+<div id="tip"></div>
+<div id="toast" role="status"></div>
+<div id="sr" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- testi dell'interfaccia, in italiano e in inglese ---------- */
+const T={
+ it:{logo:'Una al<br>giorno',h1a:'Una frase',h1b:'al giorno',h1c:'per noi.',sub:'Oggi è',
+  meta:'<b>384</b> frasi · una per ogni giorno<br>dal 13 dicembre 2026 al 31 dicembre 2027',
+  open:'Apri la frase di oggi',soon:'La prima frase arriva il 13 dicembre',end:'Rileggi l’ultima frase',
+  note:'Ogni mese è un libro. Domani c’è una frase nuova.',noteSoon:'Si comincia domenica 13 dicembre 2026.',noteEnd:'Le 384 frasi sono finite il 31 dicembre 2027.',
+  copy:'Copia',copied:'Frase copiata',today:'Oggi',prev:'Giorno prima',next:'Giorno dopo',close:'Chiudi',langLbl:'Lingua',
+  locked:m=>`Questo libro si apre il 1° ${m}`,tipN:n=>`${n} frasi`,count:n=>`${n} frasi`,
+  wait:'Ancora un giorno di pazienza: il calendario è pronto, manca solo la data.',sign:'Una al giorno',
+  loadErr:'Non riesco a caricare le frasi. Riprova tra poco.'},
+ en:{logo:'One a<br>day',h1a:'One sentence',h1b:'a day',h1c:'for us.',sub:'Today is',
+  meta:'<b>384</b> sentences · one for every day<br>from 13 December 2026 to 31 December 2027',
+  open:'Open today’s sentence',soon:'The first sentence arrives on 13 December',end:'Read the last sentence again',
+  note:'Every month is a book. Tomorrow brings a new sentence.',noteSoon:'It all starts on Sunday 13 December 2026.',noteEnd:'All 384 sentences ended on 31 December 2027.',
+  copy:'Copy',copied:'Sentence copied',today:'Today',prev:'Previous day',next:'Next day',close:'Close',langLbl:'Language',
+  locked:m=>`This book opens on 1 ${m}`,tipN:n=>`${n} sentences`,count:n=>`${n} sentences`,
+  wait:'One more day to wait: the calendar is ready, only the date is missing.',sign:'One a day',
+  loadErr:'The sentences could not be loaded. Please try again shortly.'}};
+
+/* ---------- date: sempre il giorno di oggi in Italia ---------- */
+const romeDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const PREVIEW=(location.hash.match(/^#prova-(\d{4}-\d{2}-\d{2})$/)||[])[1];
+const todayKey=()=>PREVIEW||romeDay();
+const D=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(Date.UTC(y,m-1,d,12))};
+const addDays=(k,n)=>{const d=D(k);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+let lang='it';
+try{const s=localStorage.getItem('ualg-lang');if(s==='en'||s==='it')lang=s}catch(e){}
+const tx=()=>T[lang];
+const fmt=(k,opt)=>new Intl.DateTimeFormat(lang==='en'?'en-GB':'it-IT',{timeZone:'UTC',...opt}).format(D(k));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+/* ---------- lettura di frasi.csv ---------- */
+function parseCSV(s){const out=[];let row=[],f='',q=false;s=s.replace(/^\uFEFF/,'');
+  const head=s.slice(0,Math.max(0,s.search(/\r?\n/))),SEP=(head.split(';').length>head.split(',').length)?';':',';
+  for(let i=0;i<s.length;i++){const c=s[i];
+    if(q){if(c==='"'){if(s[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===SEP){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&s[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x!==''))out.push(row);row=[]}
+    else f+=c}
+  row.push(f);if(row.some(x=>x!==''))out.push(row);
+  const h=out.shift().map(x=>x.trim());
+  return out.map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]||'').trim()])))}
+
+/* colori: copertina, motivo, testo, testo sul motivo, dorso */
+const COL=[['#1f4a3a','#f26b1d','#efe6d4','#141414','#163629'],['#1d4fd6','#f7d23e','#f4f1ea','#141414','#153ba3'],['#ec3d8c','#ffe066','#fff6f0','#141414','#bf2a6c'],
+ ['#f5e72d','#1d4fd6','#141414','#f4f1ea','#d6c61b'],['#c9b8ee','#f0491f','#141414','#141414','#a995d8'],['#efe6d4','#1f4fd6','#141414','#f4f1ea','#c9bfa9'],
+ ['#f26b1d','#141414','#141414','#f4f1ea','#c9520f'],['#2c5a45','#f5e72d','#efe6d4','#141414','#1f4234'],['#f0491f','#fbf8f1','#141414','#141414','#c23612'],
+ ['#b9b7b2','#1d4fd6','#141414','#f4f1ea','#8f8d88'],['#121212','#d7ff3a','#f1ede3','#141414','#000'],['#e9e6dd','#d62b20','#141414','#f4f1ea','#cfccc4'],['#1d4fd6','#ec3d8c','#f4f1ea','#141414','#153ba3']];
+
+/* nomi inglesi delle ricorrenze, se nel file manca la colonna ricorrenza_en */
+const OCC_EN={"Santa Lucia": "Saint Lucy’s Day", "Vigilia di Natale": "Christmas Eve", "Natale": "Christmas Day", "Santo Stefano": "Saint Stephen’s Day", "San Silvestro": "New Year’s Eve", "Capodanno": "New Year’s Day", "Epifania": "Epiphany", "Giornata internazionale dell’educazione": "International Day of Education", "Martedì grasso": "Shrove Tuesday", "San Valentino": "Valentine’s Day", "Giornata internazionale della donna": "International Women’s Day", "Festa del papà": "Father’s Day (Italy)", "Giornata mondiale dell’acqua": "World Water Day", "Giovedì Santo": "Maundy Thursday", "Venerdì Santo": "Good Friday", "Sabato Santo": "Holy Saturday", "Pasqua": "Easter Sunday", "Lunedì dell’Angelo": "Easter Monday", "Pesce d’aprile": "April Fools’ Day", "Giornata della Terra": "Earth Day", "Giornata mondiale del libro e del diritto d’autore": "World Book and Copyright Day", "Anniversario della Liberazione": "Liberation Day", "Festa del lavoro": "Labour Day", "Festa della mamma": "Mother’s Day (Italy)", "Festa della Repubblica": "Republic Day", "Giornata mondiale dell’ambiente": "World Environment Day", "Ultimo giorno di lezione secondo il calendario regionale": "Last day of lessons on the regional school calendar", "San Pantaleone, patrono di Crema": "Saint Pantaleon, patron saint of Crema", "Notte di San Lorenzo": "Saint Lawrence’s Night", "Ferragosto e Assunzione": "Ferragosto and the Assumption", "Rientro secondo il calendario regionale permanente": "Back to school on the regional calendar", "Festa dei nonni": "Grandparents’ Day (Italy)", "San Francesco d’Assisi": "Saint Francis of Assisi", "Giornata mondiale degli insegnanti": "World Teachers’ Day", "Halloween": "Halloween", "Ognissanti": "All Saints’ Day", "Commemorazione dei defunti": "All Souls’ Day", "Giornata mondiale dell’infanzia": "World Children’s Day", "Giornata internazionale per l’eliminazione della violenza contro le donne": "International Day for the Elimination of Violence against Women", "Immacolata Concezione": "Feast of the Immaculate Conception", "Giornata dei diritti umani": "Human Rights Day"};
+let ROWS=[],BYDATE,FIRST,LAST,BOOKS=[],N=0,today=todayKey(),cur=null,focusB=null;
+const stage=$('#stage');
+
+/* ---------- misure: i libri sono costruiti alla grandezza "aperto" e rimpiccioliti in giro ---------- */
+let W=innerWidth,H=innerHeight,MOB=W<760,PW=0,PH=0,SM=1;
+function sizes(){W=innerWidth;H=innerHeight;MOB=W<760;
+  const AR=MOB?1.55:1.33;PW=MOB?Math.min(W*.47,(H*.62)/AR):Math.min(W*.34,(H*.68)/AR,440);PH=PW*AR;
+  const bw=MOB?Math.min(W*.27,124):Math.max(120,Math.min(W*.115,210));SM=bw/PW;
+  BOOKS.forEach(b=>{b.el.style.setProperty('--w',PW+'px');b.el.style.setProperty('--h',PH+'px');b.b3d.style.setProperty('--w',PW+'px');b.b3d.style.setProperty('--h',PH+'px');b.b3d.style.setProperty('--d',(PW*.06)+'px');b.sh.style.width=PW+'px';b.sh.style.height=PH+'px'});
+  PATH=null;if(cur)fit(focusB)}
+let PATH=null;
+function buildPath(rx,ry){const pts=[],M=720;let L=0;for(let i=0;i<=M;i++){const a=i/M*Math.PI*2,c=Math.cos(a),s=Math.sin(a);
+  const x=Math.sign(c)*Math.pow(Math.abs(c),.5)*rx,y=Math.sign(s)*Math.pow(Math.abs(s),.5)*ry;if(i)L+=Math.hypot(x-pts[i-1].x,y-pts[i-1].y);pts.push({x,y,L})}PATH={pts,L,rx,ry}}
+function onPath(u){u=((u%1)+1)%1;const t=u*PATH.L,p=PATH.pts;let lo=0,hi=p.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(p[m].L<t)lo=m;else hi=m}
+  const k=(t-p[lo].L)/Math.max(1e-6,p[hi].L-p[lo].L);return {x:p[lo].x+(p[hi].x-p[lo].x)*k,y:p[lo].y+(p[hi].y-p[lo].y)*k}}
+
+let phase=-.35,phaseV=0,mx=.5,my=.5,px=-999,py=-999,t0=0,drag=null;
+function targets(t){
+  const cx=W/2,cy=H*(MOB?.5:.53),bw=PW*SM,bh=PH*SM;
+  BOOKS.forEach((b,k)=>{
+    const tg=b.tg,d=.6+b.seed*.8,bob=Math.sin(t*.7+b.i*1.7)*5,sway=Math.sin(t*.45+b.i)*2.2;
+    if(focusB){
+      if(b===focusB)Object.assign(tg,{x:W/2+PW/2,y:MOB?H*.45:H*.48,z:0,rz:0,rx:0,ry:0,s:1,o:1,open:b.openT});
+      else{const a=Math.atan2(b.p.y-cy,b.p.x-cx);Object.assign(tg,{x:cx+Math.cos(a)*W*.65,y:cy+Math.sin(a)*H*.65,z:-200,rz:b.tilt*1.4,rx:0,ry:0,s:SM*.8,o:0,open:0})}
+      return}
+    const rx=MOB?W*.5:W*.42,ry=MOB?H*.42:H*.43;
+    if(!PATH||PATH.rx!==rx||PATH.ry!==ry)buildPath(rx,ry);
+    const q=onPath(phase/(Math.PI*2)+k/N);
+    const top=q.y<0?Math.max(0,1-Math.abs(q.x)/(W*.2))*Math.min(1,-q.y/ry*1.4):0;
+    let x=cx+q.x+(mx-.5)*-38*d,y=cy+q.y-Math.pow(top,.8)*(H*.17+bh*.35)+(my-.5)*-26*d+bob;
+    const dx=x-px,dy=y-py,dist=Math.hypot(dx,dy),R=bw*1.25;
+    if(!b.hov&&dist<R&&dist>0){const f=(1-dist/R)*bw*.35;x+=dx/dist*f;y+=dy/dist*f}
+    Object.assign(tg,{x,y,z:b.hov?70:0,rz:b.tilt+sway+(b.hov?-b.tilt*.55:0),rx:(my-.5)*-16+(b.hov?-6:0),ry:(mx-.5)*22+(b.hov?8:0),s:SM*(1-top*.25)*(b.hov?1.07:1),o:1,open:b.hov?.06:0});
+  })}
+const KS={x:120,y:120,z:140,rx:160,ry:160,rz:120,s:170,o:90,open:90},CS={x:17,y:17,z:20,rx:18,ry:18,rz:15,s:21,o:19,open:19};
+function step(b,dt){for(const k in KS){const a=(b.tg[k]-b.p[k])*KS[k]-b.v[k]*CS[k];b.v[k]+=a*dt;b.p[k]+=b.v[k]*dt}}
+function render(b,zi){const p=b.p;
+  b.el.style.transform=`translate3d(${p.x-PW/2}px,${p.y-PH/2}px,${p.z}px) rotateZ(${p.rz}deg) rotateX(${p.rx}deg) rotateY(${p.ry}deg) scale(${p.s})`;
+  b.el.style.opacity=Math.max(0,Math.min(1,p.o));b.el.style.zIndex=zi;
+  b.front.style.setProperty('--open',Math.max(0,Math.min(1,p.open)).toFixed(4));
+  const lift=Math.max(0,p.z)/120,op=Math.min(1,p.open);
+  b.sh.style.transform=`translate(${p.x-PW/2+10+lift*26-op*PW*.5}px,${p.y-PH/2+22+lift*46}px) rotate(${p.rz}deg) scale(${p.s*(.94-lift*.06)},${p.s*(.94-lift*.06)}) scaleX(${1+op})`;
+  b.sh.style.opacity=Math.max(0,Math.min(1,p.o))*(.8-lift*.35);b.sh.style.zIndex=zi-1}
+let last=0;
+function loop(now){
+  const dt=Math.min(.033,(now-last)/1000);last=now;const t=(now-t0)/1000;
+  if(!focusB&&!drag&&!reduce)phase+=dt*.035;
+  phase+=phaseV;phaseV*=Math.pow(.93,dt*60);
+  targets(reduce?0:t);
+  [...BOOKS].sort((a,b)=>(a.p.z+a.p.s*40)-(b.p.z+b.p.s*40)).forEach((b,i)=>{
+    if(t<.25+b.i*.07&&!reduce){b.p.x=W/2;b.p.y=H*.52;b.p.s=.05;b.p.o=0;b.p.rz=b.tilt*3}
+    if(reduce)Object.assign(b.p,b.tg);else for(let s=0;s<4;s++)step(b,dt/4);
+    render(b,b===focusB?65:b.hov?28:2+i*2)});
+  requestAnimationFrame(loop)}
+
+/* ---------- costruzione dei libri ---------- */
+function build(){
+  const MONTHS=[...new Set(ROWS.map(r=>r.data.slice(0,7)))];
+  BOOKS=MONTHS.map((m,i)=>{const days=ROWS.filter(r=>r.data.startsWith(m)).map(r=>r.data);
+    return {i,m,days,first:days[0],last:days[days.length-1],c:COL[i%COL.length],v:i%7,seed:Math.sin(i*91.7)*.5+.5,tilt:[-16,12,-8,15,-13,9,-18,11,-6,17,-12,7,-10][i%13]}});
+  N=BOOKS.length;
+  BOOKS.forEach(b=>{
+    const [c1,c2,fg,fg2,sp]=b.c;
+    const sh=document.createElement('div');sh.className='shadow';stage.appendChild(sh);
+    const el=document.createElement('div');el.className='book';el.setAttribute('role','button');el.tabIndex=0;
+    el.innerHTML=`<div class="b3d" style="--c1:${c1};--c2:${c2};--fg:${fg};--fg2:${fg2};--sp:${sp}">
+      <div class="face back"></div><div class="face spine"></div><div class="face edge"></div><div class="face top"></div><div class="face bot"></div>
+      <div class="face page1"><div class="txt"><p></p></div><span></span></div>
+      <div class="face front"><div class="cv v${b.v}"><i></i><small></small><b></b><em></em></div>
+        <div class="inside"><span class="wd"></span><b class="dn"></b><span class="mo"></span><span class="rc"></span></div></div></div>`;
+    stage.appendChild(el);
+    Object.assign(b,{el,sh,b3d:el.firstElementChild,front:el.querySelector('.front'),pg:el.querySelector('.page1 p'),pgWrap:el.querySelector('.page1 .txt'),sign:el.querySelector('.page1 span'),ins:el.querySelector('.inside')});
+    if(b.v===2)el.querySelector('.cv i').textContent=b.m.slice(5);
+    b.p={x:innerWidth/2,y:innerHeight/2,z:0,rx:0,ry:0,rz:0,s:.05,o:0,open:0};b.v={x:0,y:0,z:0,rx:0,ry:0,rz:0,s:0,o:0,open:0};b.tg={...b.p};b.hov=0;b.openT=0;
+    el.addEventListener('pointerenter',e=>{if(focusB||e.pointerType==='touch')return;b.hov=1;setTip(b)});
+    el.addEventListener('pointerleave',()=>{b.hov=0;setTip(null)});
+    el.addEventListener('click',e=>{e.stopPropagation();clickBook(b)});
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();clickBook(b)}});
+  });
+  sizes();
+}
+
+function paint(){
+  const t=tx();
+  $('#logo').innerHTML=t.logo;$('#meta').innerHTML=t.meta;
+  $('#h1a').textContent=t.h1a;$('#h1b').textContent=t.h1b;$('#h1c').textContent=t.h1c;$('#subL').textContent=t.sub;
+  $('#today').textContent=fmt(today,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  $('#ctaT').textContent=today<FIRST?t.soon:today>LAST?t.end:t.open;
+  $('#note').textContent=today<FIRST?t.noteSoon:today>LAST?t.noteEnd:t.note;
+  $('#todayBtn').textContent=t.today;$('#copy').textContent=t.copy;
+  $('#prev').setAttribute('aria-label',t.prev);$('#next').setAttribute('aria-label',t.next);$('#close').setAttribute('aria-label',t.close);$('#lang').setAttribute('aria-label',t.langLbl);
+  $$('#lang button').forEach(x=>x.classList.toggle('on',x.dataset.l===lang));
+  document.documentElement.lang=lang;document.title=lang==='en'?'One a day':'Una al giorno';
+  const mb=BOOKS.find(b=>today>=b.first&&today<=b.last)||(today<FIRST?BOOKS[0]:BOOKS[N-1]);
+  $('#mini').style.setProperty('--mc',mb.c[0]);
+  BOOKS.forEach(b=>{const cv=b.el.querySelector('.cv');
+    cv.querySelector('small').textContent=b.m.slice(0,4);
+    cv.querySelector('b').textContent=fmt(b.first,{month:'long'});
+    cv.querySelector('em').textContent=t.count(b.days.length);
+    b.sign.textContent=t.sign;
+    b.el.classList.toggle('later',b.first>today);
+    b.el.setAttribute('aria-label',fmt(b.first,{month:'long',year:'numeric'}))});
+}
+const avail=()=>today<FIRST?null:(today>LAST?LAST:today);
+
+/* la frase occupa la pagina destra: si parte grande e si scende finché non sta nei margini */
+function fit(b){if(!b)return;const box=b.pgWrap,p=b.pg;let s=PW*.1;p.style.fontSize=s+'px';
+  while((p.scrollHeight>box.clientHeight||p.scrollWidth>box.clientWidth)&&s>9){s*=.94;p.style.fontSize=s+'px'}}
+
+function fill(b,k,phrase,occ){
+  const ins=b.ins;
+  ins.querySelector('.wd').textContent=cap(fmt(k,{weekday:'long'}));
+  ins.querySelector('.dn').textContent=fmt(k,{day:'numeric'});
+  ins.querySelector('.mo').textContent=cap(fmt(k,{month:'long',year:'numeric'}));
+  ins.querySelector('.rc').textContent=occ||'';
+  b.pg.textContent=phrase;fit(b);
+  $('#sr').textContent=`${fmt(k,{weekday:'long',day:'numeric',month:'long'})}. ${occ?occ+'. ':''}${phrase}`;
+}
+function show(k){
+  const r=BYDATE.get(k);if(!r)return;cur=k;
+  const b=BOOKS.find(b=>k>=b.first&&k<=b.last);
+  fill(b,k,lang==='en'?(r.frase_en||r.frase):r.frase,lang==='en'?(r.ricorrenza_en||OCC_EN[r.ricorrenza]||r.ricorrenza):r.ricorrenza);
+  if(focusB!==b)openBook(b);
+  const a=avail();$('#prev').disabled=k<=FIRST;$('#next').disabled=!a||k>=a;$('#todayBtn').disabled=k===a;$('#copy').hidden=false;
+}
+function showWait(){const b=BOOKS[0];cur=null;fill(b,FIRST,tx().wait,'');['#prev','#next','#todayBtn'].forEach(s=>$(s).disabled=true);$('#copy').hidden=true;openBook(b)}
+function openBook(b){
+  if(focusB&&focusB!==b)focusB.openT=0;
+  focusB=b;b.hov=0;b.openT=0;setTip(null);document.body.classList.add('focus');
+  clearTimeout(b._ot);b._ot=setTimeout(()=>{if(focusB===b)b.openT=1},reduce?0:550)}
+function closeBook(){if(!focusB)return;focusB.openT=0;focusB.v.rz+=40;focusB=null;cur=null;document.body.classList.remove('focus')}
+function openToday(){const a=avail();a?show(a):showWait()}
+function clickBook(b){
+  if(focusB===b){b.openT=b.openT>.5?0:1;return}
+  const a=avail(),m=fmt(b.first,{month:'long'});
+  if(!a){b===BOOKS[0]?showWait():toast(tx().locked(m));return}
+  if(b.first>a){toast(tx().locked(m));return}
+  show(b.last<a?b.last:a)}
+
+const tip=$('#tip');
+function setTip(b){if(!b){tip.classList.remove('on');return}
+  tip.textContent=cap(fmt(b.first,{month:'long',year:'numeric'}));const s=document.createElement('span');s.textContent=tx().tipN(b.days.length);tip.appendChild(s);tip.classList.add('on')}
+addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY;mx=px/W;my=py/H;tip.style.transform=`translate(${px+16}px,${py+20}px)`;
+  if(drag!==null){const dx=e.clientX-drag;drag=e.clientX;phaseV=dx*-.0007+phaseV*.4;phase+=dx*-.0028}});
+stage.addEventListener('pointerdown',e=>{if(e.target!==stage)return;if(focusB){closeBook();return}drag=e.clientX});
+addEventListener('pointerup',()=>drag=null);
+addEventListener('wheel',e=>{if(!focusB)phaseV+=(e.deltaY+e.deltaX)*.00009},{passive:true});
+addEventListener('resize',sizes);
+addEventListener('keydown',e=>{if(!focusB)return;if(e.key==='Escape')closeBook();if(e.key==='ArrowLeft')$('#prev').click();if(e.key==='ArrowRight')$('#next').click()});
+
+$('#cta').onclick=openToday;
+$('#close').onclick=closeBook;
+$('#prev').onclick=()=>{if(cur&&cur>FIRST)show(addDays(cur,-1))};
+$('#next').onclick=()=>{const a=avail();if(cur&&a&&cur<a)show(addDays(cur,1))};
+$('#todayBtn').onclick=openToday;
+$$('#lang button').forEach(x=>x.onclick=()=>{lang=x.dataset.l;try{localStorage.setItem('ualg-lang',lang)}catch(e){}paint();if(cur)show(cur);else if(focusB)showWait()});
+$('#copy').onclick=async()=>{const p=focusB&&focusB.pg;if(!p)return;try{await navigator.clipboard.writeText(p.textContent);toast(tx().copied)}catch(e){const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r)}};
+let tt;function toast(s){$('#toast').textContent=s;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),2200)}
+
+/* a mezzanotte (ora italiana) la pagina passa da sola al giorno nuovo */
+setInterval(()=>{const n=todayKey();if(n!==today){const was=cur===avail();today=n;paint();if(focusB&&(was||!cur))openToday()}},30000);
+
+fetch('frasi.csv',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(buf=>{
+  let txt;try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){txt=new TextDecoder('windows-1252').decode(buf)}
+  ROWS=parseCSV(txt).filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.data)).sort((a,b)=>a.data<b.data?-1:1);
+  BYDATE=new Map(ROWS.map(r=>[r.data,r]));FIRST=ROWS[0].data;LAST=ROWS[ROWS.length-1].data;
+  build();paint();
+  document.fonts.ready.then(()=>requestAnimationFrame(t=>{last=t;t0=t;loop(t)}));
+}).catch(()=>{$('#note').textContent=tx().loadErr;paint0()});
+function paint0(){$('#logo').innerHTML=tx().logo;$('#cta').hidden=true}
+}
+</script>
+</body>
+</html>
