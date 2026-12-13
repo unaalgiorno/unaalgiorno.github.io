@@ -71,14 +71,11 @@ button:focus-visible,.book:focus-visible{outline:2px solid var(--ink);outline-of
 <style>
 #top{position:fixed;left:0;right:0;top:0;z-index:40;display:flex;justify-content:center;padding-top:24px;pointer-events:none}
 #logo{font:700 25px/.86 "Inter Tight",sans-serif;letter-spacing:-.04em;text-align:center;animation:fade .8s .1s var(--out) both}
-#meta{position:fixed;left:28px;top:28px;z-index:40;font-size:13px;color:var(--mute);line-height:1.5;animation:fade .8s .3s both}
-#meta b{color:var(--ink);font-weight:500}
 #lang{position:fixed;right:24px;top:22px;z-index:60;display:flex;gap:4px;padding:4px;border-radius:99px;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);box-shadow:0 8px 24px -14px rgba(60,45,25,.35);animation:fade .8s .3s both}
 #lang button{height:36px;min-width:44px;padding:0 12px;border-radius:99px;font-size:13px;font-weight:500;color:var(--mute)}
 #lang button.on{background:var(--ink);color:var(--bg)}
 </style>
 <div id="top"><div id="logo">Una al<br>giorno</div></div>
-<div id="meta"></div>
 <div id="lang" role="group" aria-label="Lingua"><button data-l="it" class="on">IT</button><button data-l="en">EN</button></div>
 
 <style>
@@ -124,9 +121,7 @@ body.focus #toast{bottom:86px}
 #tip.on{opacity:1}
 #tip span{opacity:.65;font-weight:400;margin-left:6px}
 #sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-body.focus #meta{visibility:hidden}
 @media (max-width:760px){
-  #meta{display:none}
   #top{padding-top:18px}#logo{font-size:21px}
   #lang{right:14px;top:14px}#lang button{min-width:40px;padding:0 10px}
   h1{font-size:10.6vw}
@@ -150,7 +145,6 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- testi dell'interfaccia, in italiano e in inglese ---------- */
 const T={
  it:{logo:'Una al<br>giorno',h1a:'Una frase',h1b:'al giorno',h1c:'per noi.',sub:'Oggi è',
-  meta:'<b>384</b> frasi · una per ogni giorno<br>dal 13 dicembre 2026 al 31 dicembre 2027',
   open:'Apri la frase di oggi',soon:'La prima frase arriva il 13 dicembre',end:'Rileggi l’ultima frase',
   note:'Ogni mese è un libro. Domani c’è una frase nuova.',noteSoon:'Si comincia domenica 13 dicembre 2026.',noteEnd:'Le 384 frasi sono finite il 31 dicembre 2027.',
   copy:'Copia',copied:'Frase copiata',today:'Oggi',prev:'Giorno prima',next:'Giorno dopo',close:'Chiudi',langLbl:'Lingua',
@@ -158,7 +152,6 @@ const T={
   wait:'Ancora un giorno di pazienza: il calendario è pronto, manca solo la data.',sign:'Una al giorno',
   loadErr:'Non riesco a caricare le frasi. Riprova tra poco.'},
  en:{logo:'One a<br>day',h1a:'One sentence',h1b:'a day',h1c:'for us.',sub:'Today is',
-  meta:'<b>384</b> sentences · one for every day<br>from 13 December 2026 to 31 December 2027',
   open:'Open today’s sentence',soon:'The first sentence arrives on 13 December',end:'Read the last sentence again',
   note:'Every month is a book. Tomorrow brings a new sentence.',noteSoon:'It all starts on Sunday 13 December 2026.',noteEnd:'All 384 sentences ended on 31 December 2027.',
   copy:'Copy',copied:'Sentence copied',today:'Today',prev:'Previous day',next:'Next day',close:'Close',langLbl:'Language',
@@ -282,7 +275,7 @@ function build(){
 
 function paint(){
   const t=tx();
-  $('#logo').innerHTML=t.logo;$('#meta').innerHTML=t.meta;
+  $('#logo').innerHTML=t.logo;
   $('#h1a').textContent=t.h1a;$('#h1b').textContent=t.h1b;$('#h1c').textContent=t.h1c;$('#subL').textContent=t.sub;
   $('#today').textContent=fmt(today,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   $('#ctaT').textContent=today<FIRST?t.soon:today>LAST?t.end:t.open;
