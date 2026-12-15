@@ -618,7 +618,7 @@ function paint(){
     cv.querySelector('em').textContent=b.first>today?t.from(fmt(b.first,{day:'numeric',month:'long'})):t.count(b.days.length);
     b.sign.textContent=t.sign;
     const done=cv.querySelector('.done'),fin=today>b.last;
-    if(fin){const r=b.days.filter(k=>READ.has(k)).length;done.innerHTML='';done.append(t.done);const s=document.createElement('span');s.textContent=t.readOf(r,b.days.length);done.append(s)}else done.textContent='';
+    if(fin){const cd=countDays(b),r=cd.filter(k=>READ.has(k)).length;done.innerHTML='';done.append(t.done);const s=document.createElement('span');s.textContent=t.readOf(r,cd.length);done.append(s)}else done.textContent='';
     b.el.classList.toggle('later',b.first>today);
     b.el.setAttribute('aria-label',fmt(b.first,{month:'long',year:'numeric'}))});
 }
@@ -1009,10 +1009,12 @@ function clickBook(b){
 
 /* frasi lette: solo in questo browser */
 let READ=new Set();try{READ=new Set(JSON.parse(localStorage.getItem('ualg-read')||'[]'))}catch(e){}
+/* il conteggio delle frasi lette parte dal 25 dicembre 2026, giorno della consegna del regalo */
+const COUNT_FROM='2026-12-25';function countDays(b){return b.days.filter(k=>k>=COUNT_FROM)}
 function markRead(k){if(READ.has(k))return;READ.add(k);try{localStorage.setItem('ualg-read',JSON.stringify([...READ]))}catch(e){}}
 const tip=$('#tip');
 function setTip(b){if(!b){tip.classList.remove('on');return}
-  tip.textContent=cap(fmt(b.first,{month:'long',year:'numeric'}));const s=document.createElement('span');s.textContent=today>b.last?tx().tipRead(b.days.filter(k=>READ.has(k)).length,b.days.length):tx().tipN(b.days.length);tip.appendChild(s);tip.classList.add('on')}
+  tip.textContent=cap(fmt(b.first,{month:'long',year:'numeric'}));const s=document.createElement('span');s.textContent=today>b.last?tx().tipRead(countDays(b).filter(k=>READ.has(k)).length,countDays(b).length):tx().tipN(b.days.length);tip.appendChild(s);tip.classList.add('on')}
 /* trascinare (mouse o dito) fa girare i libri; un tocco breve resta un clic */
 let dragged=false;
 function dragStart(x,y,target){if(focusB||kv||target.closest('button,#lang,#key'))return false;dragged=false;drag={x,y,tot:0};return true}
