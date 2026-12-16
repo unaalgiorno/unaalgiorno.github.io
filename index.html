@@ -224,6 +224,9 @@ body.focus #mini,body.focus #bmLink,body.showcase #mini,body.showcase #bmLink{vi
 #key{position:fixed;inset:0;z-index:160;display:grid;place-items:center;align-content:center;gap:18px;background:color-mix(in srgb,var(--bg) 74%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .45s;touch-action:none;perspective:1600px}
 #key.on{opacity:1}#key[hidden]{display:none}
 #key canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#key .peek{position:absolute;width:26%;left:60%;bottom:-4%;transform:translateZ(-2px) rotate(-64deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(40,30,20,.25));transition:opacity .5s}
+#key .peek.gone{opacity:0}
+#key #keyHint2{margin:-10px 0 0;font-style:italic;opacity:0;transition:opacity .8s}#key #keyHint2.on{opacity:.9}
 #key .kc{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;position:relative;width:min(72vw,calc(62vh * .728),420px);aspect-ratio:640/879;transform-style:preserve-3d;will-change:transform;cursor:grab}
 #key .kf,#key .kb{position:absolute;inset:0;border-radius:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden;background-size:cover;background-position:center;
   box-shadow:0 34px 60px -26px rgba(50,35,20,.6),0 10px 20px -10px rgba(50,35,20,.35)}
@@ -272,8 +275,8 @@ body.natale.focus #top{opacity:0}
 <button id="close" aria-label="Chiudi"><svg viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.8"><path d="M2 2l10 10M12 2 2 12"/></svg></button>
 <div id="nav"><button id="prev"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 7H2m4-4L2 7l4 4"/></svg></button><button id="todayBtn"></button><button id="next"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 7h10M8 3l4 4-4 4"/></svg></button><button id="bm" aria-pressed="false"><svg viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 1.5h8v13l-4-3.2-4 3.2z"/></svg></button><button id="copy" class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span></span></button><button id="share" class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V2M5 4.8 8 2l3 2.8M3.5 8v5.5h9V8"/></svg><span></span></button></div>
 <div id="bmSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="bmTitle"><div class="card"><h2 id="bmTitle"></h2><button class="x" data-close></button><ul id="bmList"></ul><p id="bmEmpty" hidden></p></div></div>
-<div id="key" hidden role="dialog" aria-modal="true" aria-labelledby="keyHint"><div class="kc"><div class="kf"></div><div class="kb"></div></div>
-  <canvas id="candy" aria-hidden="true"></canvas><p id="keyHint" aria-live="polite"></p><div class="kbtns"><button id="keyShare"></button><button id="keyClose"></button></div></div>
+<div id="key" hidden role="dialog" aria-modal="true" aria-labelledby="keyHint"><div class="kc"><img class="peek" src="fx/caramella.webp" alt=""><div class="kf"></div><div class="kb"></div></div>
+  <canvas id="candy" aria-hidden="true"></canvas><p id="keyHint" aria-live="polite"></p><p id="keyHint2"></p><div class="kbtns"><button id="keyShare"></button><button id="keyClose"></button></div></div>
 <canvas id="fx" aria-hidden="true"></canvas><canvas id="fxb" aria-hidden="true"></canvas>
 <div id="tip"></div>
 <div id="toast" role="status"></div>
@@ -289,14 +292,14 @@ const T={
  it:{logo:'Una al<br>giorno',h1a:'Una frase',h1b:'al giorno',sub:'Oggi è',
   open:'Apri la frase di oggi',soon:'La prima frase arriva il 13 dicembre',end:'Rileggi l’ultima frase',
   note:'Ogni mese è un libro. Domani c’è una frase nuova.',noteSoon:'Si comincia domenica 13 dicembre 2026.',noteEnd:'Le 384 frasi sono finite il 31 dicembre 2027.',
-  copy:'Copia',copied:'Frase copiata',share:'Condividi',shared:'Frase e link copiati',shareFail:'Non sono riuscito a copiare',bmAdd:'Salva nei segnalibri',bmDel:'Togli dai segnalibri',bmSaved:'Salvata nei segnalibri',bmRemoved:'Tolta dai segnalibri',bmTitle:'I miei segnalibri',bmLink:n=>`I miei segnalibri (${n})`,bmEmpty:'Nessun segnalibro, per ora. Apri una frase e tocca il nastro per salvarla.',coloEd:'Colophon',coloLine:'Edizione fronte-retro. Stampato dopo aver disinceppato la fotocopiatrice.',coloOpen:'Guarda il portachiavi',keyHint:'Scorri a destra o a sinistra per girarlo',keyPS:'P.S. Le caramelle sono per la voce. Le frasi, per la pazienza.',candy:['Una per la gola.','Una per i colloqui.','Una per la recita. Dosatele.'],candyOut:'Caramelle finite. Per tutto il resto, c’è la frase di domani.',done:'Completato',readOf:(r,n)=>`lette ${r} su ${n}`,tipRead:(r,n)=>`${n} frasi · lette ${r}`,jam:'Inceppata! Frase a sorpresa',jamClose:'Tocca il foglio per toglierlo',keyShare:'Condividi il sito',siteCopied:'Link del sito copiato',today:'Oggi',prev:'Giorno prima',next:'Giorno dopo',close:'Chiudi',langLbl:'Lingua',
+  copy:'Copia',copied:'Frase copiata',share:'Condividi',shared:'Frase e link copiati',shareFail:'Non sono riuscito a copiare',bmAdd:'Salva nei segnalibri',bmDel:'Togli dai segnalibri',bmSaved:'Salvata nei segnalibri',bmRemoved:'Tolta dai segnalibri',bmTitle:'I miei segnalibri',bmLink:n=>`I miei segnalibri (${n})`,bmEmpty:'Nessun segnalibro, per ora. Apri una frase e tocca il nastro per salvarla.',coloEd:'Colophon',coloLine:'Edizione fronte-retro. Stampato dopo aver disinceppato la fotocopiatrice.',coloOpen:'Guarda il portachiavi',keyHint:'Scorri a destra o a sinistra per girarlo',keyPS:'P.S. Le caramelle sono per la voce. Le frasi, per la pazienza.',candy:['Una per la gola.','Una per i colloqui.','Una per la recita. Dosatele.'],candyOut:'Caramelle finite. Per tutto il resto, c’è la frase di domani.',candyHint:'Dentro sembra esserci qualcosa… tienilo stretto.',done:'Completato',readOf:(r,n)=>`lette ${r} su ${n}`,tipRead:(r,n)=>`${n} frasi · lette ${r}`,jam:'Inceppata! Frase a sorpresa',jamClose:'Tocca il foglio per toglierlo',keyShare:'Condividi il sito',siteCopied:'Link del sito copiato',today:'Oggi',prev:'Giorno prima',next:'Giorno dopo',close:'Chiudi',langLbl:'Lingua',
   locked:m=>`Questo libro si apre il 1° ${m}`,from:d=>`si apre il ${d.replace(/^1 /,'1° ')}`,tipN:n=>`${n} frasi`,count:n=>`${n} frasi`,
   wait:'Ancora un giorno di pazienza: il calendario è pronto, manca solo la data.',sign:'Una al giorno',
   loadErr:'Non riesco a caricare le frasi. Riprova tra poco.'},
  en:{logo:'One a<br>day',h1a:'One sentence',h1b:'a day',sub:'Today is',
   open:'Open today’s sentence',soon:'The first sentence arrives on 13 December',end:'Read the last sentence again',
   note:'Every month is a book. Tomorrow brings a new sentence.',noteSoon:'It all starts on Sunday 13 December 2026.',noteEnd:'All 384 sentences ended on 31 December 2027.',
-  copy:'Copy',copied:'Sentence copied',share:'Share',shared:'Sentence and link copied',shareFail:'Could not copy',bmAdd:'Add to bookmarks',bmDel:'Remove from bookmarks',bmSaved:'Added to bookmarks',bmRemoved:'Removed from bookmarks',bmTitle:'My bookmarks',bmLink:n=>`My bookmarks (${n})`,bmEmpty:'No bookmarks yet. Open a sentence and tap the ribbon to save it.',coloEd:'Colophon',coloLine:'Double-sided edition. Printed after clearing the paper jam.',coloOpen:'Look at the keychain',keyHint:'Swipe left or right to turn it over',keyPS:'P.S. The sweets are for your voice. The sentences, for your patience.',candy:['One for your throat.','One for parents’ evening.','One for the school play. Make them last.'],candyOut:'No sweets left. For everything else, there’s tomorrow’s sentence.',done:'Completed',readOf:(r,n)=>`read ${r} of ${n}`,tipRead:(r,n)=>`${n} sentences · read ${r}`,jam:'Paper jam! Surprise sentence',jamClose:'Tap the sheet to remove it',keyShare:'Share the site',siteCopied:'Site link copied',today:'Today',prev:'Previous day',next:'Next day',close:'Close',langLbl:'Language',
+  copy:'Copy',copied:'Sentence copied',share:'Share',shared:'Sentence and link copied',shareFail:'Could not copy',bmAdd:'Add to bookmarks',bmDel:'Remove from bookmarks',bmSaved:'Added to bookmarks',bmRemoved:'Removed from bookmarks',bmTitle:'My bookmarks',bmLink:n=>`My bookmarks (${n})`,bmEmpty:'No bookmarks yet. Open a sentence and tap the ribbon to save it.',coloEd:'Colophon',coloLine:'Double-sided edition. Printed after clearing the paper jam.',coloOpen:'Look at the keychain',keyHint:'Swipe left or right to turn it over',keyPS:'P.S. The sweets are for your voice. The sentences, for your patience.',candy:['One for your throat.','One for parents’ evening.','One for the school play. Make them last.'],candyOut:'No sweets left. For everything else, there’s tomorrow’s sentence.',candyHint:'Something seems to be inside… hold on to it.',done:'Completed',readOf:(r,n)=>`read ${r} of ${n}`,tipRead:(r,n)=>`${n} sentences · read ${r}`,jam:'Paper jam! Surprise sentence',jamClose:'Tap the sheet to remove it',keyShare:'Share the site',siteCopied:'Site link copied',today:'Today',prev:'Previous day',next:'Next day',close:'Close',langLbl:'Language',
   locked:m=>`This book opens on 1 ${m}`,from:d=>`opens on ${d}`,tipN:n=>`${n} sentences`,count:n=>`${n} sentences`,
   wait:'One more day to wait: the calendar is ready, only the date is missing.',sign:'One a day',
   loadErr:'The sentences could not be loaded. Please try again shortly.'}};
@@ -1084,7 +1087,7 @@ const KEYFRONT=(document.querySelector('#intro img')||{}).src||'';
 let kv=null;
 function keyOpen(){if(kv)return;const el=$('#key'),kc=el.querySelector('.kc'),mini=$('#mini');
   el.querySelector('.kf').style.backgroundImage=KEYFRONT?`url("${KEYFRONT}")`:getComputedStyle(mini).backgroundImage.split(/,(?![^(]*\))/).pop();
-  el.hidden=false;kv={ry:0,v:0,drag:null,el,kc,back:document.activeElement};hintLock=0;keySide();
+  el.hidden=false;kv={ry:0,v:0,drag:null,el,kc,back:document.activeElement,t0:performance.now()};candyHints();hintLock=0;keySide();
   const from=()=>{const a=mini.getBoundingClientRect(),b=kc.getBoundingClientRect();
     return `translate(${a.left+a.width/2-(b.left+b.width/2)}px,${a.top+a.height/2-(b.top+b.height/2)}px) scale(${a.width/b.width}) rotate(-9deg)`};
   if(reduce){el.classList.add('on');kc.style.transform='none'}
@@ -1110,8 +1113,8 @@ function dropCandy(){if(!kv)return;const t=tx();if(CANDY.day!==today)CANDY={n:0,
   const kc=kv.kc,cur=`rotateY(${kv.ry}deg)`;
   if(!reduce)kc.animate([{transform:cur},{transform:cur+' rotate(-4deg)'},{transform:cur+' rotate(4deg)'},{transform:cur+' rotate(-3deg)'},{transform:cur+' rotate(2deg)'},{transform:cur}],{duration:520,easing:'ease-in-out'});
   const h=$('#keyHint');hintLock=Date.now()+3200;clearTimeout(dropCandy.t);dropCandy.t=setTimeout(()=>{hintLock=0;keySide()},3250);
-  if(CANDY.n>=3){h.textContent=t.candyOut;return}
-  h.textContent=t.candy[CANDY.n];CANDY.n++;try{localStorage.setItem('ualg-candy',JSON.stringify(CANDY))}catch(e){}
+  if(CANDY.n>=3){h.textContent=t.candyOut;candyHints();return}
+  h.textContent=t.candy[CANDY.n];CANDY.n++;try{localStorage.setItem('ualg-candy',JSON.stringify(CANDY))}catch(e){}$('#keyHint2').classList.remove('on');setTimeout(candyHints,3300);
   navigator.vibrate?.(18);
   const r=kc.getBoundingClientRect(),sz=Math.max(52,Math.min(80,r.width*.2)),dir=Math.random()<.5?-1:1;
   candies.push({x:r.left+r.width*(.35+Math.random()*.3),y:r.bottom-sz*.4,vx:dir*(140+Math.random()*90),vy:-(260+Math.random()*120),f:0,fr:dir*(14+Math.random()*8),rot:0,vr:dir*(1.5+Math.random()*2),sz,bounces:0,t0:performance.now()});
@@ -1127,6 +1130,15 @@ function dropCandy(){if(!kv)return;const t=tx();if(CANDY.day!==today)CANDY={n:0,
           g.save();g.translate(c.x,c.y);g.rotate(c.rot);g.drawImage(candyImg,f*fw,0,fw,fh,-w/2,-hh/2,w,hh);g.restore()}}
       if(candies.length)candyRaf=requestAnimationFrame(step);else{candyRaf=0;g.clearRect(0,0,W,H)}};
     candyRaf=requestAnimationFrame(step)}}
+/* indizi velati: il libricino ogni tanto trema, dal fondo spunta la carta di una caramella, e sotto compare un invito a tenerlo stretto */
+const candyLeft=()=>CANDY.day!==today||CANDY.n<3;
+function wiggle(el,a=5){if(reduce||!el)return;el.animate([{rotate:'0deg'},{rotate:-a+'deg'},{rotate:a*.8+'deg'},{rotate:-a*.5+'deg'},{rotate:a*.25+'deg'},{rotate:'0deg'}],{duration:620,easing:'ease-in-out'})}
+function candyHints(){const left=candyLeft(),pk=$('#key .peek'),h2=$('#keyHint2');pk.classList.toggle('gone',!left);
+  if(!kv){h2.classList.remove('on');return}
+  h2.textContent=tx().candyHint;h2.classList.toggle('on',left&&Date.now()>hintLock&&Math.cos(kv.ry*Math.PI/180)>0&&performance.now()-kv.t0>2600)}
+setInterval(()=>{if(!candyLeft())return;
+  if(kv){candyHints();if(!kv.drag&&Math.cos(kv.ry*Math.PI/180)>0&&performance.now()-kv.t0>2200&&Math.random()<.5)wiggle(kv.kc,2.2)}
+  else if(!document.body.classList.contains('focus')&&!document.hidden&&Math.random()<.18)wiggle($('#mini'),9)},1300);
 const keySnap=dir=>{if(!kv)return;const base=Math.round(kv.ry/180)*180;keyTurn(dir?base+dir*180:base)};
 $('#mini').addEventListener('click',e=>{e.stopPropagation();keyOpen()});
 $('#mini').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();keyOpen()}});
