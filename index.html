@@ -158,7 +158,14 @@ body.focus #nav{transform:translate(-50%,0)}
 #nav button{height:44px;min-width:44px;padding:0 14px;border-radius:99px;background:color-mix(in srgb,var(--paper) 92%,transparent);box-shadow:0 8px 22px -12px rgba(60,45,25,.4);display:grid;place-items:center;font-size:14px;font-weight:500;transition:transform .35s var(--spring),opacity .3s;white-space:nowrap}
 #nav button:hover{transform:scale(1.06)}
 #nav button:disabled{opacity:.3;cursor:default;transform:none}
-#nav #copy{background:var(--ink);color:var(--bg);margin-left:6px}
+#nav #copy{display:none!important}#nav #share{background:var(--ink);color:var(--bg);margin-left:6px}
+#shm{position:fixed;z-index:85;display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:18px;background:var(--paper);box-shadow:0 18px 40px -14px rgba(60,45,25,.45),0 0 0 1px rgba(60,45,25,.06);
+  transform-origin:50% 100%;animation:shm .28s var(--out) both}
+#shm[hidden]{display:none}
+@keyframes shm{from{opacity:0;transform:translateY(8px) scale(.96)}}
+#shm button{display:flex;align-items:center;gap:10px;height:44px;padding:0 16px 0 12px;border-radius:12px;font-size:14px;font-weight:500;text-align:left;white-space:nowrap}
+#shm button:hover,#shm button:focus-visible{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+#shm svg{width:18px;flex:none}
 #nav svg{width:15px}
 #toast{position:fixed;left:50%;bottom:30px;z-index:170;transform:translate(-50%,30px);opacity:0;padding:11px 18px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:14px;transition:all .5s var(--out);pointer-events:none;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -281,6 +288,7 @@ body.natale.focus #top{opacity:0}
 @media (prefers-reduced-motion:reduce){#luci i+i{display:none}}
 </style>
 <button id="close" aria-label="Chiudi"><svg viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.8"><path d="M2 2l10 10M12 2 2 12"/></svg></button>
+<div id="shm" role="menu" hidden><button id="shTxt" role="menuitem"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span></span></button><button id="shImg" role="menuitem"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><circle cx="5.5" cy="6.5" r="1.3"/><path d="m2 12 4-3.5 3 2.5 2.2-1.8L14.5 12"/></svg><span></span></button></div>
 <div id="nav"><button id="prev"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 7H2m4-4L2 7l4 4"/></svg></button><button id="todayBtn"></button><button id="next"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 7h10M8 3l4 4-4 4"/></svg></button><button id="bm" aria-pressed="false"><svg viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 1.5h8v13l-4-3.2-4 3.2z"/></svg></button><button id="copy" class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span></span></button><button id="share" class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V2M5 4.8 8 2l3 2.8M3.5 8v5.5h9V8"/></svg><span></span></button></div>
 <div id="bmSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="bmTitle"><div class="card"><h2 id="bmTitle"></h2><button class="x" data-close></button><ul id="bmList"></ul><p id="bmEmpty" hidden></p></div></div>
 <div id="key" hidden role="dialog" aria-modal="true" aria-labelledby="keyHint"><div class="kc"><img class="peek" src="fx/caramella.webp" alt=""><div class="kf"></div><div class="kb"></div></div>
@@ -300,14 +308,14 @@ const T={
  it:{logo:'Una al<br>giorno',h1a:'Una frase',h1b:'al giorno',year:'per un anno intero',sub:'Oggi è',
   open:'Apri la frase di oggi',soon:'La prima frase arriva il 13 dicembre',end:'Rileggi l’ultima frase',
   note:'Ogni mese è un libro. Domani c’è una frase nuova.',noteSoon:'Si comincia domenica 13 dicembre 2026.',noteEnd:'Le 384 frasi sono finite il 31 dicembre 2027.',
-  copy:'Copia',copied:'Frase copiata',share:'Condividi',shared:'Frase e link copiati',shareFail:'Non sono riuscito a copiare',bmAdd:'Salva nei segnalibri',bmDel:'Togli dai segnalibri',bmSaved:'Salvata nei segnalibri',bmRemoved:'Tolta dai segnalibri',bmTitle:'I miei segnalibri',bmLink:n=>`I miei segnalibri (${n})`,bmEmpty:'Nessun segnalibro, per ora. Apri una frase e tocca il nastro per salvarla.',coloEd:'Colophon',coloLine:'Edizione fronte-retro. Stampato dopo aver disinceppato la fotocopiatrice.',coloOpen:'Guarda il portachiavi',keyHint:'Scorri a destra o a sinistra per girarlo',keyPS:'P.S. Le caramelle sono per la voce. Le frasi, per la pazienza.',candy:['Una per la gola.','Una per i colloqui.','Una per la recita. Dosatele.'],candyOut:'Caramelle finite. Per tutto il resto, c’è la frase di domani.',candyHint:'Dentro sembra esserci qualcosa… tienilo stretto.',done:'Completato',readOf:(r,n)=>`lette ${r} su ${n}`,tipRead:(r,n)=>`${n} frasi · lette ${r}`,jam:'Inceppata! Frase a sorpresa',jamClose:'Tocca il foglio per toglierlo',keyShare:'Condividi il sito',siteCopied:'Link del sito copiato',today:'Oggi',prev:'Giorno prima',next:'Giorno dopo',close:'Chiudi',langLbl:'Lingua',
+  copy:'Copia',copied:'Frase copiata',share:'Condividi',shared:'Frase e link copiati',shTxt:'Copia il testo',shImg:'Condividi l’immagine',shImgDl:'Scarica l’immagine',imgMaking:'Preparo l’immagine…',imgSaved:'Immagine scaricata',shareFail:'Non sono riuscito a copiare',bmAdd:'Salva nei segnalibri',bmDel:'Togli dai segnalibri',bmSaved:'Salvata nei segnalibri',bmRemoved:'Tolta dai segnalibri',bmTitle:'I miei segnalibri',bmLink:n=>`I miei segnalibri (${n})`,bmEmpty:'Nessun segnalibro, per ora. Apri una frase e tocca il nastro per salvarla.',coloEd:'Colophon',coloLine:'Edizione fronte-retro. Stampato dopo aver disinceppato la fotocopiatrice.',coloOpen:'Guarda il portachiavi',keyHint:'Scorri a destra o a sinistra per girarlo',keyPS:'P.S. Le caramelle sono per la voce. Le frasi, per la pazienza.',candy:['Una per la gola.','Una per i colloqui.','Una per la recita. Dosatele.'],candyOut:'Caramelle finite. Per tutto il resto, c’è la frase di domani.',candyHint:'Dentro sembra esserci qualcosa… tienilo stretto.',done:'Completato',readOf:(r,n)=>`lette ${r} su ${n}`,tipRead:(r,n)=>`${n} frasi · lette ${r}`,jam:'Inceppata! Frase a sorpresa',jamClose:'Tocca il foglio per toglierlo',keyShare:'Condividi il sito',siteCopied:'Link del sito copiato',today:'Oggi',prev:'Giorno prima',next:'Giorno dopo',close:'Chiudi',langLbl:'Lingua',
   locked:m=>`Questo libro si apre il 1° ${m}`,from:d=>`si apre il ${d.replace(/^1 /,'1° ')}`,tipN:n=>`${n} frasi`,count:n=>`${n} frasi`,
   wait:'Ancora un giorno di pazienza: il calendario è pronto, manca solo la data.',sign:'Una al giorno',
   loadErr:'Non riesco a caricare le frasi. Riprova tra poco.'},
  en:{logo:'One a<br>day',h1a:'One sentence',h1b:'a day',year:'for a whole year',sub:'Today is',
   open:'Open today’s sentence',soon:'The first sentence arrives on 13 December',end:'Read the last sentence again',
   note:'Every month is a book. Tomorrow brings a new sentence.',noteSoon:'It all starts on Sunday 13 December 2026.',noteEnd:'All 384 sentences ended on 31 December 2027.',
-  copy:'Copy',copied:'Sentence copied',share:'Share',shared:'Sentence and link copied',shareFail:'Could not copy',bmAdd:'Add to bookmarks',bmDel:'Remove from bookmarks',bmSaved:'Added to bookmarks',bmRemoved:'Removed from bookmarks',bmTitle:'My bookmarks',bmLink:n=>`My bookmarks (${n})`,bmEmpty:'No bookmarks yet. Open a sentence and tap the ribbon to save it.',coloEd:'Colophon',coloLine:'Double-sided edition. Printed after clearing the paper jam.',coloOpen:'Look at the keychain',keyHint:'Swipe left or right to turn it over',keyPS:'P.S. The sweets are for your voice. The sentences, for your patience.',candy:['One for your throat.','One for parents’ evening.','One for the school play. Make them last.'],candyOut:'No sweets left. For everything else, there’s tomorrow’s sentence.',candyHint:'Something seems to be inside… hold on to it.',done:'Completed',readOf:(r,n)=>`read ${r} of ${n}`,tipRead:(r,n)=>`${n} sentences · read ${r}`,jam:'Paper jam! Surprise sentence',jamClose:'Tap the sheet to remove it',keyShare:'Share the site',siteCopied:'Site link copied',today:'Today',prev:'Previous day',next:'Next day',close:'Close',langLbl:'Language',
+  copy:'Copy',copied:'Sentence copied',share:'Share',shared:'Sentence and link copied',shTxt:'Copy the text',shImg:'Share the image',shImgDl:'Download the image',imgMaking:'Preparing the image…',imgSaved:'Image downloaded',shareFail:'Could not copy',bmAdd:'Add to bookmarks',bmDel:'Remove from bookmarks',bmSaved:'Added to bookmarks',bmRemoved:'Removed from bookmarks',bmTitle:'My bookmarks',bmLink:n=>`My bookmarks (${n})`,bmEmpty:'No bookmarks yet. Open a sentence and tap the ribbon to save it.',coloEd:'Colophon',coloLine:'Double-sided edition. Printed after clearing the paper jam.',coloOpen:'Look at the keychain',keyHint:'Swipe left or right to turn it over',keyPS:'P.S. The sweets are for your voice. The sentences, for your patience.',candy:['One for your throat.','One for parents’ evening.','One for the school play. Make them last.'],candyOut:'No sweets left. For everything else, there’s tomorrow’s sentence.',candyHint:'Something seems to be inside… hold on to it.',done:'Completed',readOf:(r,n)=>`read ${r} of ${n}`,tipRead:(r,n)=>`${n} sentences · read ${r}`,jam:'Paper jam! Surprise sentence',jamClose:'Tap the sheet to remove it',keyShare:'Share the site',siteCopied:'Site link copied',today:'Today',prev:'Previous day',next:'Next day',close:'Close',langLbl:'Language',
   locked:m=>`This book opens on 1 ${m}`,from:d=>`opens on ${d}`,tipN:n=>`${n} sentences`,count:n=>`${n} sentences`,
   wait:'One more day to wait: the calendar is ready, only the date is missing.',sign:'One a day',
   loadErr:'The sentences could not be loaded. Please try again shortly.'}};
@@ -1010,7 +1018,7 @@ function openBook(b){
   if(focusB&&focusB!==b)focusB.openT=0;
   focusB=b;b.hov=0;b.openT=0;setTip(null);document.body.classList.add('focus');
   clearTimeout(b._ot);b._ot=setTimeout(()=>{if(focusB===b)b.openT=1},reduce?0:550)}
-function closeBook(){if(!focusB)return;focusB.openT=0;focusB.v.rz+=40;focusB=null;cur=null;document.body.classList.remove('focus');fxUpdate()}
+function closeBook(){shmClose();if(!focusB)return;focusB.openT=0;focusB.v.rz+=40;focusB=null;cur=null;document.body.classList.remove('focus');fxUpdate()}
 function openToday(){const a=avail();a?show(a):showWait()}
 function clickBook(b){
   if(focusB===b){b.openT=b.openT>.5?0:1;return}
@@ -1169,11 +1177,81 @@ $('#mini').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.pre
 }
 /* ---------- condividi: menu nativo sul telefono, altrimenti testo e link negli appunti ---------- */
 const shareURL=k=>`${location.origin}${location.pathname}?date=${k}&lang=${lang}`;
-$('#share').onclick=async()=>{if(!cur)return;const r=BYDATE.get(cur),t=tx();
-  const phrase=lang==='en'?(r.frase_en||r.frase):r.frase,url=shareURL(cur);
-  const text=`${phrase}\n— ${lang==='en'?'One a day':'Una al giorno'}, ${fmt(cur,{day:'numeric',month:'long',year:'numeric'})}`;
-  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:lang==='en'?'One a day':'Una al giorno',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
-  try{await navigator.clipboard.writeText(`${text}\n${url}`);toast(t.shared)}catch(e){toast(t.shareFail)}};
+/* condividi: si apre un piccolo menu con due scelte, copiare il testo oppure condividere l'immagine della pagina di diario */
+const canFiles=(()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'],{type:'image/png'})],'x.png',{type:'image/png'})]}))}catch(e){return false}})();
+function shmClose(){const m=$('#shm');if(m.hidden)return;m.hidden=true;$('#share').setAttribute('aria-expanded','false')}
+$('#share').setAttribute('aria-haspopup','menu');
+$('#share').onclick=e=>{e.stopPropagation();const m=$('#shm');if(!m.hidden){shmClose();return}if(!cur)return;const t=tx();
+  $('#shTxt span').textContent=t.shTxt;$('#shImg span').textContent=canFiles?t.shImg:t.shImgDl;m.hidden=false;
+  const r=$('#share').getBoundingClientRect(),w=m.offsetWidth;m.style.left=Math.max(10,Math.min(innerWidth-w-10,r.right-w))+'px';m.style.bottom=(innerHeight-r.top+10)+'px';
+  $('#share').setAttribute('aria-expanded','true');$('#shTxt').focus({preventScroll:true})};
+addEventListener('pointerdown',e=>{if(!e.target.closest('#shm,#share'))shmClose()},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#shm').hidden){e.stopPropagation();shmClose();$('#share').focus()}},true);
+$('#shTxt').onclick=async()=>{shmClose();const r=BYDATE.get(cur);if(!r)return;const phrase=lang==='en'?(r.frase_en||r.frase):r.frase;
+  try{await navigator.clipboard.writeText(phrase);toast(tx().copied)}catch(e){toast(tx().shareFail)}};
+$('#shImg').onclick=async()=>{shmClose();if(!cur||!focusB)return;const t=tx(),k=cur;toast(t.imgMaking);
+  let blob;try{blob=await diaryImage(focusB,k)}catch(e){console.warn(e);toast(t.shareFail);return}
+  const name=`${lang==='en'?'one-a-day':'una-al-giorno'}-${k}.png`,file=new File([blob],name,{type:'image/png'});
+  if(canFiles){try{await navigator.share({files:[file],title:lang==='en'?'One a day':'Una al giorno'});return}catch(e){if(e&&e.name==='AbortError')return}}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(t.imgSaved)};
+
+/* l'immagine della pagina di diario: ridisegnata su canvas (non è uno screenshot della pagina web) */
+async function diaryImage(b,k){
+  const fam=['500 40px "Space Grotesk"','700 40px "Space Grotesk"','600 40px "Inter Tight"','600 40px Fraunces','400 40px Inter'];
+  try{await Promise.all(fam.map(f=>document.fonts.load(f)))}catch(e){}
+  const ins=b.ins,pg1=b.pg.closest('.page1'),W0=ins.offsetWidth,H0=ins.offsetHeight,[c1,c2,fg]=b.c;
+  const CW=1080,PW=495,s=PW/W0,PH=H0*s,CH=Math.round(Math.max(PH+400,CW*.8)),X0=(CW-PW*2)/2,Y0=Math.round((CH-PH-200)/2+20);
+  const cv=document.createElement('canvas');cv.width=CW;cv.height=CH;let g=cv.getContext('2d');
+  const css=getComputedStyle(document.body);g.fillStyle=css.backgroundColor||'#f3efe6';g.fillRect(0,0,CW,CH);
+  const off=(el,root)=>{let x=0,y=0;while(el&&el!==root){x+=el.offsetLeft;y+=el.offsetTop;el=el.offsetParent}return[x,y]};
+  const rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h)};
+  const LS='letterSpacing' in g;
+  const tw=(txt,ls)=>g.measureText(txt).width+(LS?0:ls*txt.length);
+  const put=(txt,x,y,ls=0,align='left')=>{if(LS){g.letterSpacing=ls+'px';g.textAlign=align;g.fillText(txt,x,y);g.letterSpacing='0px';return}
+    if(!ls){g.textAlign=align;g.fillText(txt,x,y);return}const w=tw(txt,ls);let cx=align==='center'?x-w/2:x;g.textAlign='left';for(const ch of txt){g.fillText(ch,cx,y);cx+=g.measureText(ch).width+ls}};
+  const wrap=(txt,maxW,ls)=>{const out=[];let line='';for(const w of txt.split(/\s+/)){const tt=line?line+' '+w:w;if(line&&tw(tt,ls)>maxW){out.push(line);line=w}else line=tt}if(line)out.push(line);return out};
+  /* ombra del libro aperto */
+  g.save();g.shadowColor='rgba(60,45,25,.35)';g.shadowBlur=60;g.shadowOffsetY=28;g.fillStyle='#000';rr(X0,Y0,PW*2,PH,10);g.fill();g.restore();
+  /* pagina sinistra */
+  g.save();rr(X0,Y0,PW,PH,[12,3,3,12]);g.clip();g.fillStyle=c1;g.fillRect(X0,Y0,PW,PH);
+  let gr=g.createLinearGradient(X0+PW-40,0,X0+PW,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.22)');g.fillStyle=gr;g.fillRect(X0+PW-40,Y0,40,PH);
+  g.fillStyle=fg;g.textBaseline='middle';
+  for(const sel of ['.wd','.dn','.mo']){const el=ins.querySelector(sel);if(!el||!el.textContent)continue;const cs=getComputedStyle(el),f=parseFloat(cs.fontSize)*s,[x,y]=off(el,ins),lh=el.offsetHeight*s;
+    g.font=`${cs.fontWeight} ${f}px ${cs.fontFamily}`;const ls=(parseFloat(cs.letterSpacing)||0)*s,ml=(parseFloat(cs.marginLeft)||0)*0;put(el.textContent,X0+x*s+ml,Y0+y*s+lh/2+(sel==='.dn'?f*.04:0),ls)}
+  /* timbri: principale grande, secondari piccoli */
+  const ink=document.createElement('canvas');ink.width=CW;ink.height=CH;const gi=ink.getContext('2d');
+  const stamp=(el,rot,origin,alpha,bw,gap)=>{const cs=getComputedStyle(el),f=parseFloat(cs.fontSize)*s,[x,y]=off(el,ins),w=el.offsetWidth*s,h=el.offsetHeight*s,ls=(parseFloat(cs.letterSpacing)||0)*s;
+    const px=X0+x*s,py=Y0+y*s,ox=px+(origin==='bl'?0:0),oy=origin==='bl'?py+h:py+h/2;
+    gi.save();gi.globalAlpha=alpha;gi.translate(ox,oy);gi.rotate(rot*Math.PI/180);gi.translate(-ox,-oy);gi.strokeStyle=fg;gi.fillStyle=fg;
+    const B=bw*f,G=gap*f,R=.25*f;gi.lineWidth=B;gi.beginPath();gi.roundRect?gi.roundRect(px+B/2,py+B/2,w-B,h-B,R):gi.rect(px+B/2,py+B/2,w-B,h-B);gi.stroke();
+    const L=.08*f,ins2=B+G+L/2;gi.lineWidth=L;gi.beginPath();gi.roundRect?gi.roundRect(px+ins2,py+ins2,w-ins2*2,h-ins2*2,Math.max(0,R-ins2/2)):gi.rect(px+ins2,py+ins2,w-ins2*2,h-ins2*2);gi.stroke();
+    const sv=g;g=gi;g.font=`${cs.fontWeight} ${f}px ${cs.fontFamily}`;g.textBaseline='middle';const inner=el.clientWidth*s-1*f;let lines=wrap(el.textContent.toUpperCase(),inner+1,ls);
+    const maxL=Math.max(1,Math.round((h-.6*f-2*B)/(1.15*f)));if(lines.length>maxL){lines=lines.slice(0,maxL);lines[maxL-1]+='…'}
+    lines.forEach((ln,i)=>put(ln,px+B+.5*f,py+B+.32*f+1.15*f*(i+.5),ls));g=sv;gi.restore()};
+  const st=ins.querySelector('.stamp');if(st&&st.textContent&&st.offsetHeight)stamp(st,-2.5,'bl',.85,.14,.12);
+  [...ins.querySelectorAll('.sec span')].forEach((sp,i)=>stamp(sp,[1.6,-1.4,.8][i]||0,'ml',.75,.13,.11));
+  /* inchiostro consumato: puntini e macchie che tolgono colore */
+  gi.globalCompositeOperation='destination-out';let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<5200;i++){gi.globalAlpha=.25+rnd()*.6;gi.beginPath();gi.arc(X0+rnd()*PW,Y0+PH*.45+rnd()*PH*.55,.4+rnd()*1.6,0,7);gi.fill()}
+  g.drawImage(ink,0,0);g.restore();
+  /* pagina destra con la frase */
+  g.save();rr(X0+PW,Y0,PW,PH,[3,12,12,3]);g.clip();g.fillStyle='#fbf8f1';g.fillRect(X0+PW,Y0,PW,PH);
+  gr=g.createLinearGradient(X0+PW,0,X0+PW+46,0);gr.addColorStop(0,'rgba(0,0,0,.2)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(X0+PW,Y0,46,PH);
+  const p=b.pg,pcs=getComputedStyle(p),pf=parseFloat(pcs.fontSize)*s,pls=(parseFloat(pcs.letterSpacing)||0)*s,box=p.parentElement,[bx,by]=off(box,pg1),bW=box.offsetWidth*s,bH=box.offsetHeight*s;
+  g.font=`${pcs.fontWeight} ${pf}px ${pcs.fontFamily}`;g.fillStyle='#141414';g.textBaseline='middle';
+  const phrase=(p.firstChild?.nodeValue||p.textContent).trim();let lines=wrap(phrase,bW,pls);
+  let lo=bW*.5,hi=bW;for(let i=0;i<14;i++){const m=(lo+hi)/2;if(wrap(phrase,m,pls).length>lines.length)lo=m;else hi=m}lines=wrap(phrase,hi,pls);
+  let pfs=pf;while(lines.length*pfs*1.3>bH&&pfs>12){pfs*=.94;g.font=`${pcs.fontWeight} ${pfs}px ${pcs.fontFamily}`;lines=wrap(phrase,bW,pls)}
+  const cx=X0+PW+(bx*s)+bW/2,ty=Y0+by*s+bH/2-lines.length*pfs*1.3/2;lines.forEach((ln,i)=>put(ln,cx,ty+pfs*1.3*(i+.5),pls,'center'));
+  const sg=pg1.querySelector(':scope>span');if(sg&&sg.textContent){const cs=getComputedStyle(sg),f=parseFloat(cs.fontSize)*s,[x,y]=off(sg,pg1);g.font=`${cs.fontWeight} ${f}px ${cs.fontFamily}`;g.fillStyle='#8a847a';put(sg.textContent,X0+PW+x*s+sg.offsetWidth*s/2,Y0+y*s+sg.offsetHeight*s/2,0,'center')}
+  g.restore();
+  /* piega centrale */
+  gr=g.createLinearGradient(X0+PW-6,0,X0+PW+6,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,'rgba(0,0,0,.18)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(X0+PW-6,Y0,12,PH);
+  /* firma sotto il libro */
+  const ink2=css.color||'#141414';g.fillStyle=ink2;g.textBaseline='alphabetic';g.textAlign='center';
+  g.font='600 46px Fraunces, Georgia, serif';put(lang==='en'?'One sentence a day':'Una frase al giorno',CW/2,Y0+PH+120,-.6,'center');
+  g.globalAlpha=.6;g.font='400 25px Inter, system-ui, sans-serif';put(location.host+(location.pathname.replace(/index\.html$/,'').replace(/\/$/,'')||''),CW/2,Y0+PH+162,.4,'center');g.globalAlpha=1;
+  return await new Promise((res,rej)=>cv.toBlob(bl=>bl?res(bl):rej(new Error('blob')),'image/png'))}
 $('#copy').onclick=async()=>{const p=focusB&&focusB.pg;if(!p)return;try{await navigator.clipboard.writeText(p.firstChild?.nodeValue||p.textContent);toast(tx().copied)}catch(e){const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r)}};
 let tt;function toast(s){$('#toast').textContent=s;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),2200)}
 
