@@ -183,9 +183,14 @@ body.focus #toast{bottom:86px}
 /* timbro della ricorrenza: in alto a destra della pagina sinistra, verso la piega */
 .inside .occ{position:absolute;left:13%;right:9%;bottom:7%;display:flex;flex-direction:column;align-items:flex-start;gap:calc(var(--w)*.022)}
 .inside .occ:has(.stamp:empty){display:none}
-.inside .sec{display:flex;flex-direction:column;gap:calc(var(--w)*.01);font:500 max(calc(var(--w)*.033),9px)/1.25 "Space Grotesk",sans-serif;opacity:.85}
-.inside .sec span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.inside .sec span::before{content:"· "}
+/* ricorrenze secondarie: timbri più piccoli, stesso inchiostro del principale */
+.inside .sec{display:flex;flex-wrap:wrap;align-items:flex-start;gap:calc(var(--w)*.016) calc(var(--w)*.02);max-width:100%;font:600 max(calc(var(--w)*.031),8.5px)/1.15 "Space Grotesk",sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.inside .sec:empty{display:none}
+.inside .sec span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;padding:.32em .5em .28em;border:.13em solid currentColor;border-radius:.25em;
+  box-shadow:inset 0 0 0 .11em var(--c1),inset 0 0 0 .19em currentColor;text-align:left;transform:rotate(1.6deg);transform-origin:0 50%;opacity:.72;
+  -webkit-mask-image:var(--inkmask);mask-image:var(--inkmask);-webkit-mask-size:70px;mask-size:70px;-webkit-mask-position:23px 11px;mask-position:23px 11px}
+.inside .sec span:nth-child(2){transform:rotate(-1.4deg);-webkit-mask-position:51px 37px;mask-position:51px 37px}
+.inside .sec span:nth-child(3){transform:rotate(.8deg)}
 .inside .stamp{position:relative;max-width:100%;padding:.32em .5em .28em;border:.14em solid currentColor;border-radius:.25em;
   box-shadow:inset 0 0 0 .12em var(--c1),inset 0 0 0 .2em currentColor;font:600 max(calc(var(--w)*.04),9.5px)/1.15 "Space Grotesk",sans-serif;letter-spacing:.05em;text-transform:uppercase;
   text-align:left;overflow-wrap:normal;transform:rotate(-2.5deg);transform-origin:0 100%;opacity:.8;
