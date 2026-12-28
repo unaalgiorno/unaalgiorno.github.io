@@ -18,6 +18,7 @@ button:focus-visible,.book:focus-visible{outline:2px solid var(--ink);outline-of
 @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>{let t=null;try{t=localStorage.getItem('ualg-tema')}catch(e){}document.documentElement.dataset.theme=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}</script>
 </head>
 <body class="intro">
 
@@ -117,6 +118,27 @@ body.intro #mini{visibility:hidden}
 </style>
 <div id="luci" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div id="top"><div id="logo">Una al<br>giorno</div></div>
+<style>
+/* interruttore chiaro / scuro: disegnato da tema.js; senza WebGL resta la versione semplice in CSS */
+#tema{--th:40px;position:fixed;right:138px;top:24px;z-index:60;width:calc(var(--th)*2.125);height:var(--th);animation:fade .8s .3s both}
+#tema canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;visibility:hidden}
+#tema.gl canvas{visibility:visible}
+#tema button{position:absolute;inset:0;width:100%;border-radius:99px;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;background:light-dark(#ebe7e0,#14161a);box-shadow:inset 0 0 0 1px var(--line)}
+#tema button:active{cursor:grabbing}
+#tema button::before,#tema button::after{content:"";position:absolute;top:8%;height:84%;aspect-ratio:1;border-radius:50%}
+#tema button::before{right:4%;background:#fbecb0}
+#tema button::after{left:4%;background:light-dark(#c9c9cc,#3a3d46);transition:left .4s var(--out)}
+#tema button[aria-checked=true]::after{left:calc(96% - var(--th)*.84)}
+#tema.gl button{background:none;box-shadow:none}
+#tema.gl button::before{display:none}
+#tema.gl button::after{inset:-6px;height:auto;aspect-ratio:auto;left:-6px;border-radius:0;background:none;transition:none}
+:root[data-theme=dark] .shadow{background-image:var(--shimgd)}
+.tema-anim body,.tema-anim #lang,.tema-anim #lang button,.tema-anim #cta,.tema-anim #bmLink,.tema-anim #close,.tema-anim #nav button{transition:background-color .7s ease,color .7s ease,transform .5s var(--out)!important}
+@media (max-width:760px){#tema{--th:34px;right:auto;left:14px;top:19px;transition:left .5s var(--out)}body.focus #tema{left:68px}}
+/* con «riduci movimento» il titolo deve comparire comunque */
+@media (prefers-reduced-motion:reduce){h1 .ln>span{transform:none!important}}
+</style>
+<div id="tema"><canvas aria-hidden="true"></canvas><button type="button" role="switch" aria-checked="false" aria-label="Modalità scura"></button></div>
 <div id="lang" role="group" aria-label="Lingua"><button data-l="it" class="on">IT</button><button data-l="en">EN</button></div>
 
 <style>
@@ -535,7 +557,9 @@ const SHM=.22;
 {const cw=200,ch=266,m=cw*SHM,cv=document.createElement('canvas');cv.width=cw+2*m;cv.height=ch+2*m;
  const x=cv.getContext('2d');x.shadowColor='rgba(60,45,25,.42)';x.shadowBlur=26;x.shadowOffsetX=10000;x.fillStyle='#000';
  x.beginPath();x.roundRect?x.roundRect(m-10000,m,cw,ch,8):x.rect(m-10000,m,cw,ch);x.fill();
- document.documentElement.style.setProperty('--shimg',`url(${cv.toDataURL()})`)}
+ document.documentElement.style.setProperty('--shimg',`url(${cv.toDataURL()})`);
+ x.globalCompositeOperation='source-in';x.shadowColor='transparent';x.fillStyle='#000';x.fillRect(0,0,cv.width,cv.height);
+ document.documentElement.style.setProperty('--shimgd',`url(${cv.toDataURL()})`)}
 /* ---------- misure: i libri sono costruiti alla grandezza "aperto" e rimpiccioliti in giro ---------- */
 let W=innerWidth,H=innerHeight,MOB=W<760,PW=0,PH=0,SM=1;
 function sizes(){W=innerWidth;H=innerHeight;MOB=W<760;
@@ -633,7 +657,7 @@ function paint(){
   $('#note').textContent=today<FIRST?t.noteSoon:today>LAST?t.noteEnd:t.note;
   {const md=today.slice(5);document.body.classList.toggle('natale',md>='12-08'||md<='01-06')}
   $('#todayBtn').textContent=t.today;$('#copy span').textContent=t.copy;$('#copy').setAttribute('aria-label',t.copy);$('#share span').textContent=t.share;$('#share').setAttribute('aria-label',t.share);$('#mini').setAttribute('aria-label',t.coloOpen);$('#bmTitle').textContent=t.bmTitle;$('#bmEmpty').textContent=t.bmEmpty;$$('.sheet .x').forEach(x=>x.textContent=t.close);$('#keyHint').textContent=t.keyHint;$('#keyShare').textContent=t.keyShare;$('#keyClose').textContent=t.close;updBm();
-  $('#prev').setAttribute('aria-label',t.prev);$('#next').setAttribute('aria-label',t.next);$('#close').setAttribute('aria-label',t.close);$('#lang').setAttribute('aria-label',t.langLbl);
+  $('#prev').setAttribute('aria-label',t.prev);$('#next').setAttribute('aria-label',t.next);$('#close').setAttribute('aria-label',t.close);$('#lang').setAttribute('aria-label',t.langLbl);$('#tema button').setAttribute('aria-label',lang==='en'?'Dark mode':'Modalità scura');
   $$('#lang button').forEach(x=>x.classList.toggle('on',x.dataset.l===lang));
   document.documentElement.lang=lang;document.title=lang==='en'?'One a day':'Una al giorno';
   const mb=BOOKS.find(b=>today>=b.first&&today<=b.last)||(today<FIRST?BOOKS[0]:BOOKS[N-1]);
@@ -1288,6 +1312,7 @@ fetch('frasi.csv',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.arrayBu
 function paint0(){$('#logo').innerHTML=tx().logo;$('#cta').hidden=true}
 }
 </script>
+<script src="tema.js"></script>
 <!-- Cloudflare Web Analytics: conta le visite senza cookie e senza mostrare nulla (codice ufficiale, così com'è) -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "34d9fd04304d429ab469fd5792c96a4b"}'></script>
 </body>
